@@ -1182,7 +1182,7 @@ W.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f){e.preve
 let restEnd=0,restDur=90,actx=null;
 function ensureAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}if(!S.profile.settings.sound||!actx)return;try{[0,.25].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain(),tt=actx.currentTime+d;o.frequency.value=880;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.35,tt+.02);g.gain.exponentialRampToValueAtTime(.0001,tt+.2);o.connect(g).connect(actx.destination);o.start(tt);o.stop(tt+.22)})}catch(e){}}
-function startRest(sec){restWarn=0;restDur=sec||S.profile.settings.rest||90;restEnd=Date.now()+restDur*1000;const R=$('#rest');R.hidden=false;
+function startRest(sec){natPerm();restWarn=0;restDur=sec||S.profile.settings.rest||90;restEnd=Date.now()+restDur*1000;const R=$('#rest');R.hidden=false;
   R.innerHTML=`<div class="t"><small>${t('rest')}</small><span id="rest-t">${clock(restDur*1000)}</span></div><button data-act="rest-add" data-v="-15">−15</button><button data-act="rest-add" data-v="15">+15</button><button data-act="rest-skip">${t('skip')}</button><div class="prog-line" id="rest-p" style="transform-origin:${lang()==='ar'?'right':'left'}"></div>`;tick()}
 let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile.active)wake()});
@@ -1304,6 +1304,7 @@ const barW=()=>S.profile.settings.bar??20;
 const WK=7*864e5;
 let restWarn=0;
 function restAlert(){
+  hap('ok');
   try{navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}catch(e){}
   if(S.profile.settings.sound&&actx){try{if(actx.state==='suspended')actx.resume();[0,.18,.36,.9,1.08,1.26].forEach((d,k)=>{const o=actx.createOscillator(),g=actx.createGain(),tt=actx.currentTime+d;o.type='square';o.frequency.value=[784,988,1319][k%3];g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.3,tt+.015);g.gain.exponentialRampToValueAtTime(.0001,tt+.16);o.connect(g).connect(actx.destination);o.start(tt);o.stop(tt+.18)})}catch(e){}
     }
@@ -1311,6 +1312,17 @@ function restAlert(){
   toast(t('restDone'));
 }
 document.addEventListener('click',e=>{if(e.target.closest('#flash')){$('#flash').hidden=true}});
+/* native (TestFlight app): haptics + rest-over notification while locked */
+const natP=n=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins[n]||null}catch(e){return null}};
+function hap(k){const H=natP('Haptics');if(H){try{k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:'MEDIUM'})}catch(e){}}else if(k!=='ok'){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}}
+let restNotif=false,natAsked=false;
+function natPerm(){const LN=natP('LocalNotifications');if(!LN||natAsked)return;natAsked=true;LN.checkPermissions().then(p=>{if(p.display!=='granted'&&p.display!=='denied')return LN.requestPermissions()}).catch(()=>{})}
+async function restSched(){const LN=natP('LocalNotifications');if(!LN||!restEnd||restEnd-Date.now()<1500)return;
+  try{const p=await LN.checkPermissions();if(p.display!=='granted')return;
+    await LN.schedule({notifications:[{id:77,title:t('restDoneBig'),body:t('restDone'),schedule:{at:new Date(restEnd),allowWhileIdle:true}}]});restNotif=true}catch(e){}}
+function restUnsched(){const LN=natP('LocalNotifications');if(LN&&restNotif){restNotif=false;LN.cancel({notifications:[{id:77}]}).catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(restEnd)restSched()}else restUnsched()});
+
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
 function blip(){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(!S.profile.settings.sound||!actx)return;try{const o=actx.createOscillator(),g=actx.createGain(),tt=actx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.25,tt+.01);g.gain.exponentialRampToValueAtTime(.0001,tt+.12);o.connect(g).connect(actx.destination);o.start(tt);o.stop(tt+.14)}catch(e){}}
 const restOf=e=>e.rest||(S.profile.exRest||{})[e.ex]||S.profile.settings.rest||90;
@@ -1610,7 +1622,7 @@ document.addEventListener('click',async ev=>{
   case 'w-finish':finishWorkout();break;
   case 'w-discard':if(await ask(t('discardQ'),t('discardBtn'),true)){S.profile.active=null;saveProfile();closeW()}break;
   case 'set-done':{ensureAudio();const e=a.ex[i],s=e.sets[j];
-    if(s.done){s.done=false;delete s.pr;saveProfile();renderW();break}
+    if(s.done){s.done=false;delete s.pr;saveProfile();renderW();break}hap();
     const prev=prevSets(e.ex),p=prev?.[j]||prev?.[prev.length-1],above=e.sets[j-1];
     {const wi=$('#w'+i+'-'+j),ri=$('#r'+i+'-'+j);if(wi&&wi.value.trim()!=='')s.w=normDigits(wi.value.trim());if(ri&&ri.value.trim()!=='')s.r=normDigits(ri.value.trim());}
     if(isCd(e.ex)&&s.w==='')s.w='0';
