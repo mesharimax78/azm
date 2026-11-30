@@ -1564,7 +1564,6 @@ document.addEventListener('click',async ev=>{
   case 'ph-sel':{const id=b.dataset.v;phSel=phSel.includes(id)?phSel.filter(x=>x!==id):phSel.concat(id).slice(-2);render(true);break}
   case 'ph-del':{const id=phSel[0];if(!id||!await ask(t('phDelQ'),t('del'),true))break;try{await phTx('readwrite',st=>st.delete(id))}catch(e){}
     S.profile.photos=(S.profile.photos||[]).filter(p=>p.id!==id);phSel=[];saveProfile();render(true);break}
-  case 'coach':openCoach();break;
   case 'coach-q':coachSend(t(b.dataset.v));break;
   case 'coach-send':coachSend($('#coach-txt')?.value);break;
   case 'coach-stop':coach.ctl&&coach.ctl.abort();break;
