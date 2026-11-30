@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>عزم</title>
 <meta name="description" content="عزم: سجّل تمارينك وتابع تقدّمك. بدون حساب، وكل بياناتك على جوالك.">
 <meta name="theme-color" content="#f1f2ee" media="(prefers-color-scheme: light)">
@@ -489,8 +489,8 @@ en:{body:'Body',bodySub:'Your weight, measurements and photos',bwT:'Body weight'
  dlT:'Time for a deload?',dlB:n=>`Your last 3 sessions went down on: ${n}. A deload week (10% lighter, fewer sets) brings you back stronger.`,dlStart:'Start deload week',dlLater:'Later',dlOnT:'🧘 Deload week on',dlOnB:d=>`Suggested weights are 10% lighter with fewer sets, until ${d}.`,dlEnd:'End deload',dlStarted:'Deload week started',suggDl:'Deload: go lighter',
  coach:'AI coach',coachSub:'Knows your history and which muscles are fresh',coachPh:'Ask your coach…',send:'Send',thinking:'Thinking…',coachQ1:'What should I train today?',coachQ2:'I have 40 min and only dumbbells',coachQ3:'Review my last two weeks',coachQ4:'Which muscles am I neglecting?',coachStart:'Start this workout',coachNo:'Allow Claude to use the coach',coachErr:'Something went wrong. Try again.',coachNA:'The coach isn\'t available in this view',stop:'Stop',coachHi:'Hi! I\'m your coach. Ask what to train today, or tell me your time and equipment and I\'ll build a workout.',clearChat:'New chat',toolsBtn:'🧮 Tools',coachBtn:'🤖 AI coach',kgU:'kg',cmU:'cm'}};
 Object.assign(T.ar,T2.ar);Object.assign(T.en,T2.en);
-Object.assign(T.ar,{syncLocal:'بياناتك محفوظة على هذا الجوال فقط، بدون حساب ولا إنترنت. خذ نسخة احتياطية كل فترة.',importFile:'استرجاع من ملف',offT:'الاستخدام بدون إنترنت',offB:'نزّل فيديوهات التمارين كلها (حوالي 57 ميجا) عشان تشتغل في الجيم حتى بدون نت.',offBtn:'تنزيل كل الفيديوهات',offProg:(a,b)=>`جاري التنزيل ${a} من ${b}…`,offDone:'صارت كل الفيديوهات على جوالك ✓',offErr:'انقطع التنزيل، جرّب مرة ثانية',privacy:'عزم ما يجمع أي بيانات. كل شي يبقى على جوالك.',instT:'ثبّت عزم على جوالك',instIOS:'اضغط زر المشاركة ⬆️ تحت، بعدها "إضافة إلى الشاشة الرئيسية".',instBtn:'تثبيت',instLater:'لاحقًا'});
-Object.assign(T.en,{syncLocal:'Your data stays on this phone only. No account, no internet. Back it up now and then.',importFile:'Restore from file',offT:'Offline use',offB:'Download every exercise video (about 57 MB) so the app works at the gym without internet.',offBtn:'Download all videos',offProg:(a,b)=>`Downloading ${a} of ${b}…`,offDone:'All videos are on your phone ✓',offErr:'Download stopped. Try again.',privacy:'Azm collects no data. Everything stays on your phone.',instT:'Install Azm on your phone',instIOS:'Tap the Share button ⬆️ below, then "Add to Home Screen".',instBtn:'Install',instLater:'Later'});
+Object.assign(T.ar,{syncLocal:'بياناتك محفوظة على هذا الجوال فقط، بدون حساب ولا إنترنت. خذ نسخة احتياطية كل فترة.',importFile:'استرجاع من ملف',offT:'الاستخدام بدون إنترنت',offB:'نزّل فيديوهات التمارين كلها (حوالي 95 ميجا) عشان تشتغل في الجيم حتى بدون نت.',offBtn:'تنزيل كل الفيديوهات',offProg:(a,b)=>`جاري التنزيل ${a} من ${b}…`,offDone:'صارت كل الفيديوهات على جوالك ✓',offErr:'انقطع التنزيل، جرّب مرة ثانية',privacy:'عزم ما يجمع أي بيانات. كل شي يبقى على جوالك.',instT:'ثبّت عزم على جوالك',instIOS:'اضغط زر المشاركة ⬆️ تحت، بعدها "إضافة إلى الشاشة الرئيسية".',instBtn:'تثبيت',instLater:'لاحقًا'});
+Object.assign(T.en,{syncLocal:'Your data stays on this phone only. No account, no internet. Back it up now and then.',importFile:'Restore from file',offT:'Offline use',offB:'Download every exercise video (about 95 MB) so the app works at the gym without internet.',offBtn:'Download all videos',offProg:(a,b)=>`Downloading ${a} of ${b}…`,offDone:'All videos are on your phone ✓',offErr:'Download stopped. Try again.',privacy:'Azm collects no data. Everything stays on your phone.',instT:'Install Azm on your phone',instIOS:'Tap the Share button ⬆️ below, then "Add to Home Screen".',instBtn:'Install',instLater:'Later'});
 const LS='thaqeel.v1';
 let S={profile:{routines:[],customEx:[],settings:{rest:90,sound:true,lang:'ar'},active:null,lastProgram:'ppl',lastDay:{}},workouts:{}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.profile){S.profile=Object.assign(S.profile,j.profile);S.profile.settings=Object.assign({rest:90,sound:true,lang:'ar'},S.profile.settings);S.workouts=j.workouts||{}}}catch(e){}
@@ -844,7 +844,7 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 let col=null,sync='syncLocal';
 let pTimer=null,pBusy=false,pDirty=false;
 const clone=o=>JSON.parse(JSON.stringify(o));
-function saveProfile(){if(S.profile.active&&!autoBusy)S.profile.active.lastAct=Date.now();saveLocal();if(typeof SOC!=='undefined')SOC.bkDirty=true;if(!col)return;clearTimeout(pTimer);pTimer=setTimeout(()=>{pTimer=null;flushProfile()},700)}
+function saveProfile(){if(S.profile.active&&!autoBusy)S.profile.active.lastAct=Date.now();saveLocal();if(typeof natSyncSoon==='function')natSyncSoon();if(typeof SOC!=='undefined')SOC.bkDirty=true;if(!col)return;clearTimeout(pTimer);pTimer=setTimeout(()=>{pTimer=null;flushProfile()},700)}
 async function flushProfile(){if(pBusy){pDirty=true;return}pBusy=true;try{await col.doc('profile').set(clone(S.profile))}catch(e){dbErr(e)}pBusy=false;if(pDirty){pDirty=false;flushProfile()}}
 async function saveWorkout(w){S.workouts[w.id]=w;saveLocal();if(typeof socBackupSoon==='function')socBackupSoon(3000);if(col){try{await col.doc(w.id).set(clone(w))}catch(e){dbErr(e)}}}
 async function deleteWorkout(id){delete S.workouts[id];saveLocal();if(typeof socBackupSoon==='function')socBackupSoon(3000);if(col){try{await col.doc(id).delete()}catch(e){dbErr(e)}}}
@@ -1183,14 +1183,14 @@ let restEnd=0,restDur=90,actx=null;
 function ensureAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}if(!S.profile.settings.sound||!actx)return;try{[0,.25].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain(),tt=actx.currentTime+d;o.frequency.value=880;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.35,tt+.02);g.gain.exponentialRampToValueAtTime(.0001,tt+.2);o.connect(g).connect(actx.destination);o.start(tt);o.stop(tt+.22)})}catch(e){}}
 function startRest(sec){natPerm();restWarn=0;restDur=sec||S.profile.settings.rest||90;restEnd=Date.now()+restDur*1000;const R=$('#rest');R.hidden=false;
-  R.innerHTML=`<div class="t"><small>${t('rest')}</small><span id="rest-t">${clock(restDur*1000)}</span></div><button data-act="rest-add" data-v="-15">−15</button><button data-act="rest-add" data-v="15">+15</button><button data-act="rest-skip">${t('skip')}</button><div class="prog-line" id="rest-p" style="transform-origin:${lang()==='ar'?'right':'left'}"></div>`;tick()}
+  R.innerHTML=`<div class="t"><small>${t('rest')}</small><span id="rest-t">${clock(restDur*1000)}</span></div><button data-act="rest-add" data-v="-15">−15</button><button data-act="rest-add" data-v="15">+15</button><button data-act="rest-skip">${t('skip')}</button><div class="prog-line" id="rest-p" style="transform-origin:${lang()==='ar'?'right':'left'}"></div>`;tick();if(typeof restSched==='function')restSched()}
 let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile.active)wake()});
 function tick(){
-  const a=S.profile.active,now=Date.now();
+  const a=S.profile.active,now=Date.now();if(!restEnd&&typeof restNotif!=='undefined'&&restNotif)restUnsched();
   if(a){const c=clock(now-a.start);const wc=$('#w-clock');if(wc)wc.textContent=c;const mc=$('#mini-clock');if(mc)mc.textContent=c}
   if(restEnd){const left=restEnd-now,rt=$('#rest-t'),rp=$('#rest-p');
-    if(left<=0){restEnd=0;$('#rest').hidden=true;restAlert()}
+    if(left<=0){restEnd=0;$('#rest').hidden=true;restAlert()}else if(left<2500&&!document.hidden&&restNotif)restUnsched();
     else{const sc=Math.ceil(left/1000);if(sc<=3&&sc!==restWarn){restWarn=sc;blip()}if(rt)rt.textContent=clock(left+999);if(rp)rp.style.transform=`scaleX(${left/(restDur*1000)})`}}
 }
 setInterval(tick,1000);
@@ -1291,7 +1291,7 @@ function openSettings(){
   <section style="display:flex;flex-direction:column;gap:10px"><h3>${t('backup')}</h3>
   <button class="btn primary" data-act="export-file">${t('backupBtn')}</button><button class="btn" data-act="export">${t('exportBtn')}</button>
   <textarea class="field" id="imp" placeholder="${t('importPh')}"></textarea><button class="btn" data-act="import">${t('importBtn')}</button><label class="btn" for="imp-file">${t('importFile')}</label><input type="file" id="imp-file" accept="application/json,.json,text/plain" hidden></section>
-  <section style="display:flex;flex-direction:column;gap:10px"><h3>${t('offT')}</h3><p class="muted small" style="margin:0">${t('offB')}</p><button class="btn" data-act="dl-videos" id="dl-videos">${t('offBtn')}</button></section>
+  ${isNative()?'':`<section style="display:flex;flex-direction:column;gap:10px"><h3>${t('offT')}</h3><p class="muted small" style="margin:0">${t('offB')}</p><button class="btn" data-act="dl-videos" id="dl-videos">${t('offBtn')}</button></section>`}
   <p class="muted small" style="margin:0;text-align:center">${t('privacy')}</p>`);
 }
 SH.addEventListener('change',e=>{if(e.target.id==='snd'){S.profile.settings.sound=e.target.checked;saveProfile()}});
@@ -1315,13 +1315,27 @@ document.addEventListener('click',e=>{if(e.target.closest('#flash')){$('#flash')
 /* native (TestFlight app): haptics + rest-over notification while locked */
 const natP=n=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins[n]||null}catch(e){return null}};
 function hap(k){const H=natP('Haptics');if(H){try{k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:'MEDIUM'})}catch(e){}}else if(k!=='ok'){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}}
-let restNotif=false,natAsked=false;
+var restNotif=false,natAsked=false;
 function natPerm(){const LN=natP('LocalNotifications');if(!LN||natAsked)return;natAsked=true;LN.checkPermissions().then(p=>{if(p.display!=='granted'&&p.display!=='denied')return LN.requestPermissions()}).catch(()=>{})}
-async function restSched(){const LN=natP('LocalNotifications');if(!LN||!restEnd||restEnd-Date.now()<1500)return;
-  try{const p=await LN.checkPermissions();if(p.display!=='granted')return;
+async function restSched(){const LN=natP('LocalNotifications');if(!LN)return;try{await LN.cancel({notifications:[{id:77}]})}catch(e){}restNotif=false;if(!restEnd||restEnd-Date.now()<2500)return;
+  try{let p=await LN.checkPermissions();if(p.display!=='granted'&&p.display!=='denied')p=await LN.requestPermissions();if(p.display!=='granted')return;
     await LN.schedule({notifications:[{id:77,title:t('restDoneBig'),body:t('restDone'),schedule:{at:new Date(restEnd),allowWhileIdle:true}}]});restNotif=true}catch(e){}}
-function restUnsched(){const LN=natP('LocalNotifications');if(LN&&restNotif){restNotif=false;LN.cancel({notifications:[{id:77}]}).catch(()=>{})}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(restEnd)restSched()}else restUnsched()});
+function restUnsched(){const LN=natP('LocalNotifications');if(LN){restNotif=false;LN.cancel({notifications:[{id:77}]}).catch(()=>{})}}
+
+var natSyncT=0,natSyncKey='';
+function natSyncSoon(){clearTimeout(natSyncT);natSyncT=setTimeout(natSync,1500)}
+async function natSync(){const LN=natP('LocalNotifications');if(!LN)return;
+  const want=[];
+  if(S.profile.mealAlert!==false)(S.profile.meals||[]).forEach((x,i)=>{if(!x.time)return;const [h,m]=x.time.split(':').map(Number);want.push({id:1000+i,title:t('mealNow',x.name||t('mealName')),body:'عزم',schedule:{on:{hour:h,minute:m||0},repeats:true,allowWhileIdle:true}})});
+  if(typeof planOn==='function'&&planOn()){const [h,m]=(S.profile.planTime||'18:00').split(':').map(Number);for(let d=0;d<7;d++){const r=planR(d);if(r)want.push({id:2000+d,title:t('calWorkout',L(r.name)),body:'عزم 💪',schedule:{on:{weekday:d+1,hour:h,minute:m||0},repeats:true,allowWhileIdle:true}})}}
+  const key=JSON.stringify(want);if(key===natSyncKey)return;
+  try{let p=await LN.checkPermissions();if(want.length&&p.display!=='granted'&&p.display!=='denied')p=await LN.requestPermissions();
+    const pend=await LN.getPending();const old=(pend.notifications||[]).filter(n=>n.id>=1000&&n.id<3000).map(n=>({id:n.id}));if(old.length)await LN.cancel({notifications:old});
+    if(want.length&&p.display==='granted')await LN.schedule({notifications:want});natSyncKey=key}catch(e){}}
+setTimeout(natSync,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)natSync()});
+/* no auto-zoom when tapping a text field (iOS) */
+try{const vm=document.querySelector('meta[name=viewport]');if(vm&&!/maximum-scale/.test(vm.content))vm.content+=',maximum-scale=1'}catch(e){}
+
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
 function blip(){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(!S.profile.settings.sound||!actx)return;try{const o=actx.createOscillator(),g=actx.createGain(),tt=actx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.25,tt+.01);g.gain.exponentialRampToValueAtTime(.0001,tt+.12);o.connect(g).connect(actx.destination);o.start(tt);o.stop(tt+.14)}catch(e){}}
@@ -1591,8 +1605,9 @@ document.addEventListener('click',async ev=>{
   if(b.dataset.act==='dl-videos'){
     if(!window.caches){toast(t('offErr'));return}
     const list=Object.values(VID),c=await caches.open('azm-videos');let n=0;b.disabled=true;
-    try{for(const u of list){if(!(await c.match(u))){const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r)}n++;b.textContent=t('offProg',n,list.length)}b.textContent=t('offDone');toast(t('offDone'))}
-    catch(e){b.disabled=false;b.textContent=t('offBtn');toast(t('offErr'))}
+    let bad=0;for(const u of list){let ok=false;for(let k=0;k<3&&!ok;k++){try{if(await c.match(u)){ok=true;break}const r=await fetch(u,{cache:'no-cache'});if(r.ok){await c.put(u,r);ok=true}}catch(e){if(e&&e.name==='QuotaExceededError')k=3}}
+      if(ok)n++;else bad++;b.textContent=t('offProg',n,list.length)}
+    if(bad){b.disabled=false;b.textContent=t('offBtn');toast(t('offErr')+' ('+n+'/'+list.length+')')}else{b.textContent=t('offDone');toast(t('offDone'))}
   }
 });
 document.addEventListener('change',async e=>{
@@ -1644,8 +1659,8 @@ document.addEventListener('click',async ev=>{
   case 'ex-del':if(await ask(t('delExQ',exName(a.ex[i].ex)),t('del'),true)){a.ex.splice(i,1);saveProfile();renderW()}break;
   case 'ex-up':[a.ex[i-1],a.ex[i]]=[a.ex[i],a.ex[i-1]];saveProfile();renderW();break;
   case 'add-ex':openPicker(id=>{S.profile.active.ex.push({ex:id,target:'',sets:isCd(id)?[{w:'',r:'',done:false}]:[{w:'',r:'',done:false},{w:'',r:'',done:false},{w:'',r:'',done:false}]});saveProfile();renderW();setTimeout(()=>W.scrollTo({top:W.scrollHeight,behavior:'smooth'}),50)});break;
-  case 'rest-add':restEnd+=(+b.dataset.v)*1000;restDur=Math.max(restDur+(+b.dataset.v),15);if(restEnd<=Date.now()){restEnd=0;$('#rest').hidden=true}tick();break;
-  case 'rest-skip':restEnd=0;$('#rest').hidden=true;break;
+  case 'rest-add':restEnd+=(+b.dataset.v)*1000;setTimeout(()=>restSched(),0);restDur=Math.max(restDur+(+b.dataset.v),15);if(restEnd<=Date.now()){restEnd=0;$('#rest').hidden=true}tick();break;
+  case 'rest-skip':restEnd=0;$('#rest').hidden=true;restUnsched();break;
   case 'rest-set':S.profile.settings.rest=+b.dataset.v;saveProfile();openSettings();toast(t('restSet',b.textContent));break;
   case 'pick-close':pickSave();closeSheet();if(ed)renderEditor();break;
   case 'pick-info':pickSave();openInfo(b.dataset.id,true);break;
@@ -1692,15 +1707,15 @@ Object.assign(T.ar,{planT:'جدولي الأسبوعي',planSub:'اختر وش �
  todayW:'تمرين اليوم',restDay:'يوم راحة',restB:'ارتاح اليوم، عضلاتك تكبر وقت الراحة.',nextPlanned:(d,n)=>'التمرين الجاي: '+d+' · '+n,doneToday:'خلصت تمرين اليوم ✓',doneTodayB:'عافية عليك! ارجع بكرة.',startAnyway:'تمرن على أي حال',
  planTime:'وقت التمرين',toCal:'أضفه للتقويم مع تنبيه',calDone:'افتح الملف واضغط "إضافة الكل" عشان يضيفه للتقويم',calErr:'ما قدرت أحفظ الملف',calShare:'اختر "حفظ في الملفات"، بعدها افتح الملف من تطبيق الملفات واضغط "إضافة الكل"',planEmptyCal:'حدد يوم تمرين واحد على الأقل',
  mealsT:'أوقات الوجبات',mealsEmpty:'حدد أوقات وجباتك ويذكرك التطبيق فيها',mealsSet:'تحديد الأوقات',mealNext:'الوجبة الجاية',inT:m=>m<60?'بعد '+m+' د':'بعد '+Math.floor(m/60)+' س'+(m%60?' و '+m%60+' د':''),tomorrow:'بكرة',
- mealAdd:'+ وجبة',mealName:'اسم الوجبة',mealDel:'حذف',meals3:'٣ وجبات',meals5:'٥ وجبات',mealAlert:'تنبيه وقت الوجبة لما يكون التطبيق مفتوح',mealNow:n=>'حان وقت '+n+' 🍽️',mealTap:'اضغط للإغلاق',
- mealsCalNote:'التنبيه داخل التطبيق يشتغل بس لما يكون مفتوح. للتنبيه حتى والتطبيق مقفل، أضف الأوقات للتقويم.',edit2:'تعديل',
+ mealAdd:'+ وجبة',mealName:'اسم الوجبة',mealDel:'حذف',meals3:'٣ وجبات',meals5:'٥ وجبات',mealAlert:'تنبيه وقت الوجبة',mealNow:n=>'حان وقت '+n+' 🍽️',mealTap:'اضغط للإغلاق',
+ mealsCalNote:'في تطبيق الآيفون يوصلك التنبيه حتى والجوال مقفل.',edit2:'تعديل',
  mB:'الفطور',mS1:'سناك',mL:'الغداء',mS2:'سناك العصر',mD:'العشاء',calWorkout:n=>'تمرين: '+n,calMeal:n=>n});
 Object.assign(T.en,{planT:'My weekly plan',planSub:'Pick a workout for each day; the rest are rest days',rest:'Rest',todayTag:'Today',planPickT:d=>d+' — which workout?',myR:'My routines',
  todayW:"Today's workout",restDay:'Rest day',restB:'Take it easy today. Muscles grow while you rest.',nextPlanned:(d,n)=>'Next workout: '+d+' · '+n,doneToday:"Today's workout is done ✓",doneTodayB:'Nice work. See you tomorrow.',startAnyway:'Train anyway',
  planTime:'Workout time',toCal:'Add to calendar with a reminder',calDone:'Open the file and tap "Add All" to put it in your calendar',calErr:'Could not save the file',calShare:'Pick "Save to Files", then open the file in the Files app and tap "Add All"',planEmptyCal:'Pick at least one workout day',
  mealsT:'Meal times',mealsEmpty:'Set your meal times and the app will remind you',mealsSet:'Set times',mealNext:'Next meal',inT:m=>m<60?'in '+m+' min':'in '+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''),tomorrow:'tomorrow',
- mealAdd:'+ Meal',mealName:'Meal name',mealDel:'Delete',meals3:'3 meals',meals5:'5 meals',mealAlert:'Alert at meal time while the app is open',mealNow:n=>'Time for '+n+' 🍽️',mealTap:'Tap to close',
- mealsCalNote:'The in-app alert only works while the app is open. To get reminders when it is closed, add the times to your calendar.',edit2:'Edit',
+ mealAdd:'+ Meal',mealName:'Meal name',mealDel:'Delete',meals3:'3 meals',meals5:'5 meals',mealAlert:'Meal time alert',mealNow:n=>'Time for '+n+' 🍽️',mealTap:'Tap to close',
+ mealsCalNote:'In the iPhone app the alert reaches you even when the phone is locked.',edit2:'Edit',
  mB:'Breakfast',mS1:'Snack',mL:'Lunch',mS2:'Afternoon snack',mD:'Dinner',calWorkout:n=>'Workout: '+n,calMeal:n=>n});
 
 const dayLbl=(d,f)=>new Intl.DateTimeFormat(lang()==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:f||'long'}).format(new Date(2026,0,4+d));
@@ -1734,7 +1749,7 @@ function planSection(){
   const td=new Date().getDay();
   return `<section class="prog"><div class="prog-head"><div><h2>${t('planT')}</h2><div class="muted small">${t('planSub')}</div></div></div>
   <div class="list">${[0,1,2,3,4,5,6].map(d=>{const r=planR(d);return `<button class="item" data-act="plan-day" data-v="${d}"><div class="grow"><div class="t">${esc(dayLbl(d))} ${d===td?`<span class="tag">${t('todayTag')}</span>`:''}</div><div class="meta"><span>${r?esc(L(r.name))+' · '+t('exN',r.ex.length):t('rest')}</span></div></div><span class="link">${t('edit2')}</span></button>`}).join('')}</div>
-  <div class="inrow" style="margin-top:10px;align-items:center"><label class="muted small" for="plan-time" style="flex:none">${t('planTime')}</label><input class="field" type="time" id="plan-time" value="${esc(S.profile.planTime||'18:00')}" style="direction:ltr;flex:none;width:138px"><button class="btn" data-act="plan-ics">${t('toCal')}</button></div></section>`;
+  <div class="inrow" style="margin-top:10px;align-items:center"><label class="muted small" for="plan-time" style="flex:none">${t('planTime')}</label><input class="field" type="time" id="plan-time" value="${esc(S.profile.planTime||'18:00')}" style="direction:ltr;flex:none;width:138px"></div></section>`;
 }
 function openPlanDay(d){
   const cur=plan()[d]||'',mine=S.profile.routines||[];
@@ -1765,8 +1780,7 @@ function mealsBody(){
   <div class="list">${ms.map((x,i)=>`<div class="item meal-row"><input class="field" data-meal-n="${i}" value="${esc(x.name)}" placeholder="${esc(t('mealName'))}" autocomplete="off"><input class="field" type="time" data-meal-t="${i}" value="${esc(x.time)}" style="direction:ltr;flex:none;width:138px"><button class="icon-btn" data-act="meal-del" data-i="${i}" aria-label="${esc(t('mealDel'))}">${I.trash}</button></div>`).join('')||''}</div>
   <button class="btn" data-act="meal-add">${t('mealAdd')}</button>
   <div class="list"><label class="toggle"><span>${t('mealAlert')}</span><input type="checkbox" id="meal-alert" ${S.profile.mealAlert!==false?'checked':''}></label></div>
-  <p class="muted small" style="margin:0">${t('mealsCalNote')}</p>
-  <button class="btn primary" data-act="meals-ics">${t('toCal')}</button>`;
+  <p class="muted small" style="margin:0">${t('mealsCalNote')}</p>`;
 }
 function openMeals(){openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sheet-close" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${t('mealsT')}</h2></div></div><div class="tools" id="meals-body">${mealsBody()}</div>`)}
 const mealsRe=()=>{const b=$('#meals-body');if(b)b.innerHTML=mealsBody();if(tab==='home'||tab==='food')render(true)};
@@ -2022,7 +2036,7 @@ function foodCard(){
 }
 let fdSel=null;
 function fdList(q){q=(q||'').trim().toLowerCase();const all=Object.keys(FD).filter(k=>k!=='veg').map(k=>[k,FD[k]]).concat((S.profile.customFood||[]).map(f=>[f.id,f]));
-  const r=all.filter(([k,d])=>!q||(d.ar||'').includes(q)||(d.en||'').toLowerCase().includes(q)).slice(0,q?30:14);
+  const r=all.filter(([k,d])=>!q||(d.ar||'').includes(q)||(d.en||'').toLowerCase().includes(q)).slice(0,q?60:500);
   return r.length?r.map(([k,d])=>`<button class="item" data-act="fd-pick" data-k="${k}"><div class="grow"><div class="t">${esc(fdName(d))}</div><div class="meta"><span class="num">${t('fdPer')} ${Math.round(d.m[0])} ${t('nuKcal')} · ${t('nuP')} ${d.m[1]} · ${t('nuC')} ${d.m[2]} · ${t('nuF')} ${d.m[3]}</span></div></div></button>`).join(''):`<p class="muted small" style="margin:0;padding:14px">${t('fdNone')}</p>`}
 function fdPanel(){if(!fdSel||!fdSel.k||!fdGet(fdSel.k))return '';const d=fdGet(fdSel.k),un=d.u;
   const g=un&&fdSel.mode==='n'?(+fdSel.v||0)*d.u:(+fdSel.v||0),m=d.m.map(v=>Math.round(v*g/10)/10);
