@@ -57,7 +57,7 @@ jobs:
           sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = [^;]*;/PRODUCT_BUNDLE_IDENTIFIER = com.mesharimax78.azm;/g" $PBX
           grep -c "DEVELOPMENT_TEAM = $TEAM_ID" $PBX || true
           xcodebuild $SRC -scheme App -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath $RUNNER_TEMP/App.xcarchive archive $AUTH \
+            -archivePath $RUNNER_TEMP/App.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=$BUILD > $RUNNER_TEMP/arch.log 2>&1 || { grep -iE "error|requires|provision|sign" $RUNNER_TEMP/arch.log | grep -v '^ *$' | tail -40; exit 1; }
           sed "s/__TEAM__/$TEAM_ID/" ExportOptions.plist > $RUNNER_TEMP/ExportOptions.plist
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist \
