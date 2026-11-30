@@ -1190,7 +1190,7 @@ function tick(){
   const a=S.profile.active,now=Date.now();if(!restEnd&&typeof restNotif!=='undefined'&&restNotif)restUnsched();
   if(a){const c=clock(now-a.start);const wc=$('#w-clock');if(wc)wc.textContent=c;const mc=$('#mini-clock');if(mc)mc.textContent=c}
   if(restEnd){const left=restEnd-now,rt=$('#rest-t'),rp=$('#rest-p');
-    if(left<=0){restEnd=0;$('#rest').hidden=true;restAlert()}else if(left<2500&&!document.hidden&&restNotif)restUnsched();
+    if(left<=0){restEnd=0;$('#rest').hidden=true;restAlert()}
     else{const sc=Math.ceil(left/1000);if(sc<=3&&sc!==restWarn){restWarn=sc;blip()}if(rt)rt.textContent=clock(left+999);if(rp)rp.style.transform=`scaleX(${left/(restDur*1000)})`}}
 }
 setInterval(tick,1000);
@@ -1304,14 +1304,15 @@ const barW=()=>S.profile.settings.bar??20;
 const WK=7*864e5;
 let restWarn=0;
 function restAlert(){
-  hap('ok');
+  hap('ok');const natSnd=!!restNotif;
   try{navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}catch(e){}
-  if(S.profile.settings.sound&&actx){try{if(actx.state==='suspended')actx.resume();[0,.18,.36,.9,1.08,1.26].forEach((d,k)=>{const o=actx.createOscillator(),g=actx.createGain(),tt=actx.currentTime+d;o.type='square';o.frequency.value=[784,988,1319][k%3];g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.3,tt+.015);g.gain.exponentialRampToValueAtTime(.0001,tt+.16);o.connect(g).connect(actx.destination);o.start(tt);o.stop(tt+.18)})}catch(e){}
+  if(S.profile.settings.sound&&actx&&!natSnd){try{if(actx.state!=='running')actx.resume();[0,.18,.36,.9,1.08,1.26].forEach((d,k)=>{const o=actx.createOscillator(),g=actx.createGain(),tt=actx.currentTime+d;o.type='square';o.frequency.value=[784,988,1319][k%3];g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.3,tt+.015);g.gain.exponentialRampToValueAtTime(.0001,tt+.16);o.connect(g).connect(actx.destination);o.start(tt);o.stop(tt+.18)})}catch(e){}
     }
   const f=$('#flash');if(f){f.innerHTML=`<div><b>${t('restDoneBig')}</b><span>${t('tapClose')}</span></div>`;f.hidden=false;clearTimeout(restAlert.t);restAlert.t=setTimeout(()=>f.hidden=true,4000)}
   toast(t('restDone'));
 }
 document.addEventListener('click',e=>{if(e.target.closest('#flash')){$('#flash').hidden=true}});
+document.addEventListener('pointerdown',()=>{try{if(actx&&actx.state!=='running')actx.resume()}catch(e){}},{passive:true});
 /* native (TestFlight app): haptics + rest-over notification while locked */
 const natP=n=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins[n]||null}catch(e){return null}};
 function hap(k){const H=natP('Haptics');if(H){try{k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:'MEDIUM'})}catch(e){}}else if(k!=='ok'){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}}
@@ -1319,15 +1320,15 @@ var restNotif=false,natAsked=false;
 function natPerm(){const LN=natP('LocalNotifications');if(!LN||natAsked)return;natAsked=true;LN.checkPermissions().then(p=>{if(p.display!=='granted'&&p.display!=='denied')return LN.requestPermissions()}).catch(()=>{})}
 async function restSched(){const LN=natP('LocalNotifications');if(!LN)return;try{await LN.cancel({notifications:[{id:77}]})}catch(e){}restNotif=false;if(!restEnd||restEnd-Date.now()<2500)return;
   try{let p=await LN.checkPermissions();if(p.display!=='granted'&&p.display!=='denied')p=await LN.requestPermissions();if(p.display!=='granted')return;
-    await LN.schedule({notifications:[{id:77,title:t('restDoneBig'),body:t('restDone'),schedule:{at:new Date(restEnd),allowWhileIdle:true}}]});restNotif=true}catch(e){}}
+    await LN.schedule({notifications:[{id:77,title:t('restDoneBig'),body:t('restDone'),schedule:{at:new Date(restEnd),allowWhileIdle:true},sound:'azm.wav'}]});restNotif=true}catch(e){}}
 function restUnsched(){const LN=natP('LocalNotifications');if(LN){restNotif=false;LN.cancel({notifications:[{id:77}]}).catch(()=>{})}}
 
 var natSyncT=0,natSyncKey='';
 function natSyncSoon(){clearTimeout(natSyncT);natSyncT=setTimeout(natSync,1500)}
 async function natSync(){const LN=natP('LocalNotifications');if(!LN)return;
   const want=[];
-  if(S.profile.mealAlert!==false)(S.profile.meals||[]).forEach((x,i)=>{if(!x.time)return;const [h,m]=x.time.split(':').map(Number);want.push({id:1000+i,title:t('mealNow',x.name||t('mealName')),body:'عزم',schedule:{on:{hour:h,minute:m||0},repeats:true,allowWhileIdle:true}})});
-  if(typeof planOn==='function'&&planOn()){const [h,m]=(S.profile.planTime||'18:00').split(':').map(Number);for(let d=0;d<7;d++){const r=planR(d);if(r)want.push({id:2000+d,title:t('calWorkout',L(r.name)),body:'عزم 💪',schedule:{on:{weekday:d+1,hour:h,minute:m||0},repeats:true,allowWhileIdle:true}})}}
+  if(S.profile.mealAlert!==false)(S.profile.meals||[]).forEach((x,i)=>{if(!x.time)return;const [h,m]=x.time.split(':').map(Number);want.push({id:1000+i,title:t('mealNow',x.name||t('mealName')),body:'عزم',schedule:{on:{hour:h,minute:m||0},repeats:true,allowWhileIdle:true},sound:'azm.wav'})});
+  if(typeof planOn==='function'&&planOn()){const [h,m]=(S.profile.planTime||'18:00').split(':').map(Number);for(let d=0;d<7;d++){const r=planR(d);if(r)want.push({id:2000+d,title:t('calWorkout',L(r.name)),body:'عزم 💪',schedule:{on:{weekday:d+1,hour:h,minute:m||0},repeats:true,allowWhileIdle:true},sound:'azm.wav'})}}
   const key=JSON.stringify(want);if(key===natSyncKey)return;
   try{let p=await LN.checkPermissions();if(want.length&&p.display!=='granted'&&p.display!=='denied')p=await LN.requestPermissions();
     const pend=await LN.getPending();const old=(pend.notifications||[]).filter(n=>n.id>=1000&&n.id<3000).map(n=>({id:n.id}));if(old.length)await LN.cancel({notifications:old});

@@ -11,8 +11,10 @@
   "plugins": {
     "LocalNotifications": {
       "presentationOptions": [
-        "alert",
-        "sound"
+        "badge",
+        "sound",
+        "banner",
+        "list"
       ]
     }
   }

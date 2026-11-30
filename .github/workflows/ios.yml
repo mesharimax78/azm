@@ -48,6 +48,8 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string ar" $P || /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion ar" $P
           ICON=$(ls ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png | head -1)
           cp icon-1024.png "$ICON"
+          cp azm.wav ios/App/App/azm.wav
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x| x.name=="App"}; g=p.main_group["App"]; f=g.new_reference("azm.wav"); t.resources_build_phase.add_file_reference(f); p.save; puts "sound added"' || echo "sound not added (default sound will be used)"
       - name: Build and upload to TestFlight
         if: steps.chk.outputs.ok == 'true'
         working-directory: app
