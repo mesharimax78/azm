@@ -49,6 +49,10 @@ jobs:
           ICON=$(ls ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png | head -1)
           cp icon-1024.png "$ICON"
           cp azm.wav ios/App/App/azm.wav
+          A=ios/App/App/Assets.xcassets/Logo5.appiconset; mkdir -p $A; cp icon5-1024.png $A/icon5-1024.png
+          printf '{"images":[{"filename":"icon5-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > $A/Contents.json
+          sed -i '' 's/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = Logo5; ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;/g' ios/App/App.xcodeproj/project.pbxproj
+          grep -c "ALTERNATE_APPICON_NAMES = Logo5" ios/App/App.xcodeproj/project.pbxproj || echo "WARN: alternate icon setting not applied"
           ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x| x.name=="App"}; g=p.main_group["App"]; f=g.new_reference("azm.wav"); t.resources_build_phase.add_file_reference(f); p.save; puts "sound added"' || echo "sound not added (default sound will be used)"
       - name: Build and upload to TestFlight
         if: steps.chk.outputs.ok == 'true'
