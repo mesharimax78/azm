@@ -1374,6 +1374,7 @@ function openSettings(){
   <div class="stg-row stack"><div class="stg-l"><span class="stg-ic">${I.down}</span><span>${t('backup')}</span></div>
   <div style="display:flex;flex-direction:column;gap:8px"><button class="btn primary" data-act="export-file">${t('backupBtn')}</button><button class="btn" data-act="export">${t('exportBtn')}</button>
   <textarea class="field" id="imp" placeholder="${t('importPh')}"></textarea><button class="btn" data-act="import">${t('importBtn')}</button><label class="btn" for="imp-file">${t('importFile')}</label><input type="file" id="imp-file" accept="application/json,.json,text/plain" hidden></div></div></div></section>
+  ${isNative()?`<p class="muted small num" dir="ltr" style="text-align:center;margin:4px 0 0;opacity:.6">native: ${esc(((window.Capacitor&&Capacitor.PluginHeaders)||[]).map(h=>h.name).filter(n=>/Azm|Push|Notif/.test(n)).join(', ')||'-')} · Azm ${natP('Azm')?'✓':'✗'}</p>`:''}
   ${isNative()?'':`<section style="display:flex;flex-direction:column;gap:10px"><h3>${t('offT')}</h3><p class="muted small" style="margin:0">${t('offB')}</p><button class="btn" data-act="dl-videos" id="dl-videos">${t('offBtn')}</button></section>`}
   <p class="muted small" style="margin:0;text-align:center">${t('privacy')}</p>`);
 }
@@ -1403,7 +1404,7 @@ function restAlert(){
 document.addEventListener('click',e=>{if(e.target.closest('#flash')){$('#flash').hidden=true}});
 document.addEventListener('pointerdown',()=>{try{if(actx&&actx.state!=='running')actx.resume()}catch(e){}},{passive:true});
 /* native (TestFlight app): haptics + rest-over notification while locked */
-const natP=n=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins[n]||null}catch(e){return null}};
+const natP=n=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;if(C.Plugins&&C.Plugins[n])return C.Plugins[n];if(C.registerPlugin&&(C.PluginHeaders||[]).some(h=>h.name===n)){const P=C.registerPlugin(n);if(C.Plugins)C.Plugins[n]=P;return P}return null}catch(e){return null}};
 function hap(k){const H=natP('Haptics');if(H){try{k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:'MEDIUM'})}catch(e){}}else if(k!=='ok'){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}}
 var restNotif=false,natAsked=false;
 function natPerm(){const LN=natP('LocalNotifications');if(!LN||natAsked)return;natAsked=true;LN.checkPermissions().then(p=>{if(p.display!=='granted'&&p.display!=='denied')return LN.requestPermissions()}).catch(()=>{})}

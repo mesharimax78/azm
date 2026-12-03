@@ -61,4 +61,11 @@ x = File.read(sb)
 x2 = x.sub(/customClass="CAPBridgeViewController" customModule="Capacitor"/, 'customClass="MainViewController" customModule="App" customModuleProvider="target"')
 File.write(sb, x2)
 puts(x2 == x ? 'WARN: storyboard not patched' : 'storyboard patched')
+# register AzmPlugin the same way npm plugins are (packageClassList, read by the bridge at launch)
+require 'json'
+cfgp = "#{root}/App/capacitor.config.json"
+cfg = JSON.parse(File.read(cfgp))
+cfg['packageClassList'] = ((cfg['packageClassList'] || []) + ['AzmPlugin']).uniq
+File.write(cfgp, JSON.pretty_generate(cfg))
+puts "packageClassList: #{cfg['packageClassList'].join(', ')}"
 puts 'native setup done'
