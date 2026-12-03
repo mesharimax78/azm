@@ -968,6 +968,7 @@ const I={
  drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.5-6.3 6-10.5z"/></svg>',
  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>',
  flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5.5 1.2 1.2 1.6 2.3 1.5 3.5C12.5 9.5 12.5 6 12 3z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
  bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>'
 };
 
@@ -1193,7 +1194,7 @@ function startWorkout(r){
   saveProfile();openW();wake();
 }
 function openW(){W.hidden=false;renderW();render(true);document.body.style.overflow='hidden'}
-function closeW(){W.hidden=true;document.body.style.overflow='';$('#rest').hidden=true;restEnd=0;render(true)}
+function closeW(){liveEnd();W.hidden=true;document.body.style.overflow='';$('#rest').hidden=true;restEnd=0;render(true)}
 function platesFor(w,bar){
   bar=bar??barW();w=+w;if(!w)return `<span>${t('platesEnter')}</span>`;if(w<bar)return `<span>${t('belowBar',bar)}</span>`;
   let side=(w-bar)/2;const PL=[[25,'#d23a2f',40],[20,'#2a5fc9',36],[15,'#e4b622',32],[10,'#2f9a52',28],[5,'#f2f2ee',22],[2.5,'#2b2b2b',18],[1.25,'#b7bcc2',14]],out=[];
@@ -1261,7 +1262,7 @@ function tick(){
   const a=S.profile.active,now=Date.now();if(!restEnd&&typeof restNotif!=='undefined'&&restNotif)restUnsched();
   if(a){const c=clock(now-a.start);const wc=$('#w-clock');if(wc)wc.textContent=c;const mc=$('#mini-clock');if(mc)mc.textContent=c}
   if(restEnd){const left=restEnd-now,rt=$('#rest-t'),rp=$('#rest-p');
-    if(left<=0){restEnd=0;$('#rest').hidden=true;restAlert()}
+    if(left<=0){restEnd=0;$('#rest').hidden=true;restAlert();setTimeout(liveEnd,1500)}
     else{const sc=Math.ceil(left/1000);if(sc<=3&&sc!==restWarn){restWarn=sc;blip()}if(rt)rt.textContent=clock(left+999);if(rp)rp.style.transform=`scaleX(${left/(restDur*1000)})`}}
 }
 setInterval(tick,1000);
@@ -1296,7 +1297,7 @@ async function finishWorkout(){
   const w=buildW(a,Date.now());
   if(a.prog){S.profile.lastProgram=a.prog;S.profile.lastDay=Object.assign({},S.profile.lastDay,{[a.prog]:a.routineId})}
   const b0=earnedBadges();S.profile.active=null;saveProfile();await saveWorkout(w);if(typeof SOC!=='undefined'&&SOC.sess)socPush().then(()=>socLoad(true)).catch(()=>{});const nb=earnedBadges().filter(x=>!b0.includes(x));
-  W.hidden=true;document.body.style.overflow='';$('#rest').hidden=true;restEnd=0;try{wl&&wl.release()}catch(e){}
+  W.hidden=true;document.body.style.overflow='';$('#rest').hidden=true;restEnd=0;liveEnd();try{wl&&wl.release()}catch(e){}healthWorkout(w);
   const prs=w.ex.reduce((n,e)=>n+e.sets.filter(s=>s.pr).length,0);
   openSheet(`<div class="sheet-head"><div class="grow"><h2>${t('doneT')}</h2><div class="muted small">${esc(w.name)} · ${dStr(w.end)}</div></div></div>
   <div class="summary-big"><div class="stat"><span class="eyebrow">${t('dur')}</span><span class="num">${dur(w.end-w.start)}</span></div><div class="stat"><span class="eyebrow">${t('vol')}</span><span class="num">${fmtVol(wVol(w))}</span></div><div class="stat"><span class="eyebrow">${t('sets')}</span><span class="num">${wSets(w)}</span></div><div class="stat"><span class="eyebrow">${t('prs')}</span><span class="num">${prs}</span></div></div>
@@ -1364,7 +1365,8 @@ function openSettings(){
   ${row(I.chart,t('goalT'),chips('goal-set',goal(),[2,3,4,5,6].map(v=>[v,t('goalN',v)])),true)}
   ${row(I.hist,t('restLabel'),chips('rest-set',st.rest,[60,90,120,150,180,240].map(v=>[v,v<120?t('sec',v):t('min',v/60)])),true)}
   ${row(I.tools,t('barT'),chips('bar-set',barW(),[20,15,10].map(v=>[v,v+' '+t('kgU')])),true)}
-  <label class="stg-row"><div class="stg-l"><span class="stg-ic">${I.bolt}</span><span>${t('sound')}</span></div><input type="checkbox" class="sw" id="snd" ${st.sound?'checked':''}></label></div></section>
+  <label class="stg-row"><div class="stg-l"><span class="stg-ic">${I.bolt}</span><span>${t('sound')}</span></div><input type="checkbox" class="sw" id="snd" ${st.sound?'checked':''}></label>
+  ${natP('Azm')?`<label class="stg-row"><div class="stg-l"><span class="stg-ic">${I.heart}</span><span>${A_('ربط Apple Health','Apple Health')}<span class="muted small" style="display:block;font-weight:400">${A_('يحفظ تمارينك ووزنك في تطبيق الصحة','Saves workouts and weight to Health')}</span></span></div><input type="checkbox" class="sw" id="hk" ${st.health?'checked':''}></label>`:''}</div></section>
   <section class="stg"><div class="stg-t">${A_('البيانات','Data')}</div><div class="stg-c">
   ${row(I.check,t('saving'),'',false)}<p class="muted small" style="margin:-6px 0 0;padding:0 16px 12px">${t(sync)}</p>
   <div class="stg-row stack"><div class="stg-l"><span class="stg-ic">${I.down}</span><span>${t('backup')}</span></div>
@@ -1373,7 +1375,9 @@ function openSettings(){
   ${isNative()?'':`<section style="display:flex;flex-direction:column;gap:10px"><h3>${t('offT')}</h3><p class="muted small" style="margin:0">${t('offB')}</p><button class="btn" data-act="dl-videos" id="dl-videos">${t('offBtn')}</button></section>`}
   <p class="muted small" style="margin:0;text-align:center">${t('privacy')}</p>`);
 }
-SH.addEventListener('change',e=>{if(e.target.id==='snd'){S.profile.settings.sound=e.target.checked;saveProfile()}});
+SH.addEventListener('change',e=>{if(e.target.id==='snd'){S.profile.settings.sound=e.target.checked;saveProfile()}
+  if(e.target.id==='hk'){const on=e.target.checked,Z=natP('Azm');if(!on||!Z){S.profile.settings.health=false;saveProfile();return}
+    Z.healthAuth().then(r=>{S.profile.settings.health=!!(r&&r.ok);saveProfile();if(!r||!r.ok){e.target.checked=false;toast(A_('ما قدرت أربط تطبيق الصحة','Could not connect to Health'))}else toast(A_('تم الربط مع تطبيق الصحة ✓','Connected to Health ✓'))}).catch(()=>{e.target.checked=false})}});
 document.addEventListener('change',e=>{if(e.target.id==='progEx'){progEx=e.target.value;render(true)}});
 const ICON4='data:image/png;base64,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',ICON5='data:image/png;base64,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';
 function theme(){return S.profile.settings.theme==='dark'?'dark':'light'}
@@ -1401,9 +1405,15 @@ const natP=n=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNa
 function hap(k){const H=natP('Haptics');if(H){try{k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:'MEDIUM'})}catch(e){}}else if(k!=='ok'){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}}
 var restNotif=false,natAsked=false;
 function natPerm(){const LN=natP('LocalNotifications');if(!LN||natAsked)return;natAsked=true;LN.checkPermissions().then(p=>{if(p.display!=='granted'&&p.display!=='denied')return LN.requestPermissions()}).catch(()=>{})}
-async function restSched(){const LN=natP('LocalNotifications');if(!LN)return;try{await LN.cancel({notifications:[{id:77}]})}catch(e){}restNotif=false;if(!restEnd||restEnd-Date.now()<2500)return;
+async function restSched(){liveStart();const LN=natP('LocalNotifications');if(!LN)return;try{await LN.cancel({notifications:[{id:77}]})}catch(e){}restNotif=false;if(!restEnd||restEnd-Date.now()<2500)return;
   try{let p=await LN.checkPermissions();if(p.display!=='granted'&&p.display!=='denied')p=await LN.requestPermissions();if(p.display!=='granted')return;
     await LN.schedule({notifications:[{id:77,title:t('restDoneBig'),body:t('restDone'),schedule:{at:new Date(restEnd),allowWhileIdle:true},sound:'azm.wav'}]});restNotif=true}catch(e){}}
+function bwNow(){const b=S.profile.bw||[];return b.length?b[b.length-1].v:(S.profile.nutri&&+S.profile.nutri.w)||75}
+function healthWorkout(w){const Z=natP('Azm');if(!Z||!S.profile.settings.health||!(w.end>w.start))return;const h=(w.end-w.start)/36e5;Z.healthSaveWorkout({start:w.start,end:w.end,kcal:Math.round(4.5*bwNow()*h)}).catch(()=>{})}
+function healthWeight(v){const Z=natP('Azm');if(Z&&S.profile.settings.health)Z.healthSaveWeight({kg:v,date:Date.now()}).catch(()=>{})}
+function restNext(){const a=S.profile.active;if(!a)return '';for(const e of a.ex){const i=e.sets.findIndex(x=>!x.done);if(i>=0)return A_('التالي: ','Next: ')+exName(e.ex).replace(/\s*\(.*?\)/g,'')+' · '+A_('مجموعة ','set ')+(i+1)+(e.sets[i].w!==''?' · '+e.sets[i].w+' '+t('kg'):'')}return ''}
+function liveStart(){const Z=natP('Azm');if(!Z||!restEnd)return;Z.restStart({start:restEnd-restDur*1000,end:restEnd,title:t('rest'),next:restNext()}).catch(()=>{})}
+function liveEnd(){const Z=natP('Azm');if(Z)Z.restEnd().catch(()=>{})}
 function restUnsched(){const LN=natP('LocalNotifications');if(LN){restNotif=false;LN.cancel({notifications:[{id:77}]}).catch(()=>{})}}
 
 var natSyncT=0,natSyncKey='';
@@ -1656,7 +1666,7 @@ document.addEventListener('click',async ev=>{
   case 'dl-end':S.profile.deloadUntil=0;saveProfile();render(true);break;
   case 'dl-later':S.profile.deloadSnooze=Date.now()+7*864e5;saveProfile();render(true);break;
   case 'bw-save':{const v=parseFloat(normDigits($('#bw-in').value));if(!(v>20&&v<400)){toast(t('bwBad'));break}const d0=new Date();d0.setHours(0,0,0,0);
-    S.profile.bw=(S.profile.bw||[]).filter(x=>x.t<d0.getTime()).concat({t:Date.now(),v});saveProfile();render(true);toast(t('bwSaved'));break}
+    S.profile.bw=(S.profile.bw||[]).filter(x=>x.t<d0.getTime()).concat({t:Date.now(),v});saveProfile();healthWeight(v);render(true);toast(t('bwSaved'));break}
   case 'meas-save':{const m={t:Date.now()};let n=0;MEAS.forEach(([k])=>{const v=parseFloat(normDigits($('#m-'+k).value));if(v>0&&v<300){m[k]=v;n++}});if(!n){toast(t('mEmpty'));break}
     S.profile.meas=(S.profile.meas||[]).concat(m);saveProfile();render(true);toast(t('mSaved'));break}
   case 'ph-sel':{const id=b.dataset.v;phSel=phSel.includes(id)?phSel.filter(x=>x!==id):phSel.concat(id).slice(-2);render(true);break}
@@ -1749,7 +1759,7 @@ document.addEventListener('click',async ev=>{
   case 'ex-up':[a.ex[i-1],a.ex[i]]=[a.ex[i],a.ex[i-1]];saveProfile();renderW();break;
   case 'add-ex':openPicker(id=>{S.profile.active.ex.push({ex:id,target:'',sets:isCd(id)?[{w:'',r:'',done:false}]:[{w:'',r:'',done:false},{w:'',r:'',done:false},{w:'',r:'',done:false}]});saveProfile();renderW();setTimeout(()=>W.scrollTo({top:W.scrollHeight,behavior:'smooth'}),50)});break;
   case 'rest-add':restEnd+=(+b.dataset.v)*1000;setTimeout(()=>restSched(),0);restDur=Math.max(restDur+(+b.dataset.v),15);if(restEnd<=Date.now()){restEnd=0;$('#rest').hidden=true}tick();break;
-  case 'rest-skip':restEnd=0;$('#rest').hidden=true;restUnsched();break;
+  case 'rest-skip':restEnd=0;$('#rest').hidden=true;restUnsched();liveEnd();break;
   case 'rest-set':S.profile.settings.rest=+b.dataset.v;saveProfile();openSettings();toast(t('restSet',b.textContent));break;
   case 'pick-close':pickSave();closeSheet();if(ed)renderEditor();break;
   case 'pick-info':pickSave();openInfo(b.dataset.id,true);break;
@@ -2382,6 +2392,12 @@ async function socPush(newW){
     if(c.target&&p>=c.target)await socEvent('challenge',{title:c.title,id:c.id},'ch-'+c.id)}
 }
 
+let pushDone=false;
+async function pushReg(){const P=natP('PushNotifications');if(!P||pushDone||!SOC.sess)return;pushDone=true;
+  try{let p=await P.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await P.requestPermissions();if(p.receive!=='granted')return;
+    await P.addListener('registration',tk=>{rpc('set_push_token',{p_token:tk.value}).catch(()=>{})});
+    await P.addListener('pushNotificationActionPerformed',()=>{tab='soc';render(true)});
+    await P.register()}catch(e){}}
 async function socLoad(force){
   if(!socOn()||!SOC.sess||SOC.busy)return;if(!force&&Date.now()-SOC.loaded<20000)return;
   SOC.busy=true;SOC.err='';
@@ -2389,6 +2405,7 @@ async function socLoad(force){
     const uid=SOC.sess.uid;
     const [me]=await sb('profiles?id=eq.'+uid+'&select=*');SOC.me=me||null;
     if(!SOC.me){SOC.busy=false;socRe();return}
+    pushReg();
     SOC.people=await rpc('my_people')||[];
     const fr=SOC.people.filter(p=>p.status==='accepted').map(p=>p.id),ids=[uid,...fr],inl='('+ids.join(',')+')';
     const wk=wkKey(Date.now()),pw=wkKey(weekStart(Date.now())-3*864e5);

@@ -1,7 +1,7 @@
 name: iOS → TestFlight
 on:
   push:
-    branches: [main]
+    branches: [main, native-dev]
   workflow_dispatch:
 concurrency: { group: ios, cancel-in-progress: true }
 jobs:
@@ -54,6 +54,11 @@ jobs:
           sed -i '' 's/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = Logo5; ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;/g' ios/App/App.xcodeproj/project.pbxproj
           grep -c "ALTERNATE_APPICON_NAMES = Logo5" ios/App/App.xcodeproj/project.pbxproj || echo "WARN: alternate icon setting not applied"
           ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x| x.name=="App"}; g=p.main_group["App"]; f=g.new_reference("azm.wav"); t.resources_build_phase.add_file_reference(f); p.save; puts "sound added"' || echo "sound not added (default sound will be used)"
+          ruby native/setup.rb
+          /usr/libexec/PlistBuddy -c "Add :NSSupportsLiveActivities bool true" $P
+          /usr/libexec/PlistBuddy -c "Add :NSHealthShareUsageDescription string عزم يحتاج الإذن عشان يحفظ تمارينك ووزنك في تطبيق الصحة." $P
+          /usr/libexec/PlistBuddy -c "Add :NSHealthUpdateUsageDescription string عزم يحفظ تمارينك ووزنك في تطبيق الصحة إذا فعّلت الربط من الإعدادات." $P
+          grep -n "MainViewController" ios/App/App/Base.lproj/Main.storyboard | head -2
       - name: Build and upload to TestFlight
         if: steps.chk.outputs.ok == 'true'
         working-directory: app
@@ -66,15 +71,26 @@ jobs:
           BUILD=$(( ${{ github.run_number }} + 100 ))
           PBX=ios/App/App.xcodeproj/project.pbxproj
           sed -i '' "s/CODE_SIGN_STYLE = [A-Za-z]*;/CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = $TEAM_ID;/g" $PBX
-          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = [^;]*;/PRODUCT_BUNDLE_IDENTIFIER = com.mesharimax78.azm;/g" $PBX
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet --user pyjwt cryptography
+          KEYFILE=$KEY python3 native/asc_caps.py || echo "WARN: capability setup failed"
           grep -c "DEVELOPMENT_TEAM = $TEAM_ID" $PBX || true
           xcodebuild $SRC -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -archivePath $RUNNER_TEMP/App.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=$BUILD > $RUNNER_TEMP/arch.log 2>&1 || { grep -iE "error|requires|provision|sign" $RUNNER_TEMP/arch.log | grep -v '^ *$' | tail -40; exit 1; }
+          APPB=$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app
+          ls $APPB/PlugIns || echo "WARN: no PlugIns"
+          for f in $APPB/Frameworks/* $APPB/PlugIns/*; do [ -e "$f" ] && codesign --force --sign - "$f"; done
+          codesign --force --sign - --entitlements native/App.entitlements $APPB
+          codesign -d --entitlements :- $APPB 2>/dev/null | head -20
           sed "s/__TEAM__/$TEAM_ID/" ExportOptions.plist > $RUNNER_TEMP/ExportOptions.plist
+          if [ "${{ github.ref_name }}" != "main" ]; then sed -i '' 's#<string>upload</string>#<string>export</string>#' $RUNNER_TEMP/ExportOptions.plist; fi
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist \
             -exportPath $RUNNER_TEMP/out $AUTH 2>&1 | tail -30; test ${PIPESTATUS[0]} -eq 0
-          echo "Uploaded build $BUILD to App Store Connect → TestFlight"
+          if [ "${{ github.ref_name }}" != "main" ]; then
+            cd $RUNNER_TEMP/out && unzip -q -o *.ipa && echo "== exported entitlements" && codesign -d --entitlements :- Payload/App.app 2>/dev/null
+            codesign -d --entitlements :- Payload/App.app/PlugIns/RestWidget.appex 2>/dev/null | head -5; ls Payload/App.app/PlugIns
+            echo "Test export OK (not uploaded)"
+          else echo "Uploaded build $BUILD to App Store Connect → TestFlight"; fi
       - name: Test build (no Apple account yet)
         if: steps.chk.outputs.ok != 'true'
         working-directory: app
