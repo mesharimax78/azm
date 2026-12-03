@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import HealthKit
+import AVFoundation
 #if canImport(ActivityKit)
 import ActivityKit
 #endif
@@ -15,7 +16,8 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     CAPPluginMethod(name: "healthAvailable", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthAuth", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthSaveWorkout", returnType: CAPPluginReturnPromise),
-    CAPPluginMethod(name: "healthSaveWeight", returnType: CAPPluginReturnPromise)
+    CAPPluginMethod(name: "healthSaveWeight", returnType: CAPPluginReturnPromise),
+    CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise)
   ]
   private let hk = HKHealthStore()
 
@@ -97,5 +99,26 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     let d = Date(timeIntervalSince1970: (call.getDouble("date") ?? Date().timeIntervalSince1970 * 1000) / 1000)
     let s = HKQuantitySample(type: t, quantity: HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: kg), start: d, end: d)
     hk.save(s) { ok, err in call.resolve(["ok": ok, "err": err?.localizedDescription ?? ""]) }
+  }
+
+  // MARK: Barcode
+  @objc func scanBarcode(_ call: CAPPluginCall) {
+    let go = {
+      DispatchQueue.main.async {
+        guard let vc = self.bridge?.viewController else { call.resolve(["cancelled": true]); return }
+        let sc = BarcodeScannerVC()
+        sc.modalPresentationStyle = .fullScreen
+        sc.onDone = { code in
+          if let c = code { call.resolve(["code": c]) } else { call.resolve(["cancelled": true]) }
+        }
+        vc.present(sc, animated: true)
+      }
+    }
+    switch AVCaptureDevice.authorizationStatus(for: .video) {
+    case .authorized: go()
+    case .notDetermined:
+      AVCaptureDevice.requestAccess(for: .video) { ok in if ok { go() } else { call.resolve(["denied": true]) } }
+    default: call.resolve(["denied": true])
+    }
   }
 }

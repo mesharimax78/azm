@@ -263,6 +263,7 @@ textarea.field{min-height:110px;font-family:ui-monospace,monospace;font-size:12p
 .stg-l{display:flex;align-items:center;gap:10px;font-weight:600;min-width:0}.stg-ic{width:32px;height:32px;flex:none;border-radius:10px;background:var(--plate-soft);color:var(--plate);display:grid;place-items:center}.stg-ic svg{width:17px;height:17px}
 .stg-seg{flex:none;min-width:150px}.stg-seg button{padding:7px 12px}
 .sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:99px;background:var(--surface2);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .2s}.sw:checked{background:var(--plate)}.sw:checked::after{inset-inline-start:23px}
+.bc-btn{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:12px 14px;font:inherit;color:var(--fg);text-align:start;cursor:pointer}.bc-ic{width:42px;height:42px;flex:none;border-radius:14px;background:var(--plate);color:var(--plate-ink);display:grid;place-items:center}.bc-ic svg{width:22px;height:22px}
 .seg{display:flex;gap:4px;background:var(--surface2);border-radius:14px;padding:4px}.seg button{flex:1;border:0;border-radius:11px;padding:9px 6px;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}.seg button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .ex-video{display:block;width:calc(100% + 28px);margin:-14px -14px 2px;aspect-ratio:16/10;max-height:220px;border:0;padding:0;background:var(--surface2);cursor:pointer;overflow:hidden;border-radius:21px 21px 0 0}.ex-video video,.ex-video svg{width:100%;height:100%;object-fit:cover;display:block}
 .icon-pick{display:flex;gap:14px}.icon-pick button{border:2px solid transparent;border-radius:22px;padding:3px;background:none;cursor:pointer}.icon-pick button[aria-pressed="true"]{border-color:var(--plate)}.icon-pick img{width:72px;height:72px;border-radius:17px;display:block}
@@ -968,6 +969,7 @@ const I={
  drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.5-6.3 6-10.5z"/></svg>',
  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>',
  flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5.5 1.2 1.2 1.6 2.3 1.5 3.5C12.5 9.5 12.5 6 12 3z"/></svg>',
+ scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>',
  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
  bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>'
 };
@@ -2214,13 +2216,28 @@ function fdPanel(){if(!fdSel||!fdSel.k||!fdGet(fdSel.k))return '';const d=fdGet(
   ${un?`<div class="chips" style="flex:none"><button data-act="fd-mode" data-v="g" aria-pressed="${fdSel.mode!=='n'}">${t('fdGram')}</button><button data-act="fd-mode" data-v="n" aria-pressed="${fdSel.mode==='n'}">${lang()==='ar'?d.un[0]:d.ue[0]}</button></div>`:`<span class="muted small" style="flex:none">${t('fdGram')}</span>`}</div>
   <div class="nu-grid"><div><b class="num">${Math.round(m[0])}</b><span>${t('nuKcal')}</span></div><div><b class="num">${m[1]}${t('g')}</b><span>${t('nuP')}</span></div><div><b class="num">${m[2]}${t('g')}</b><span>${t('nuC')}</span></div><div><b class="num">${m[3]}${t('g')}</b><span>${t('nuF')}</span></div></div>
   <button class="btn primary" data-act="fd-log" ${g>0?'':'disabled'}>${t('fdLog')}</button></div>`}
-function fdBody(){return `<input class="field" id="fd-q" placeholder="${esc(t('fdQ'))}" autocomplete="off" value="${esc(fdSel&&fdSel.q||'')}">
+function fdBody(){return `${natP('Azm')?`<button class="bc-btn" data-act="bc-scan"><span class="bc-ic">${I.scan}</span><span class="grow"><b>${A_('صوّر باركود المنتج','Scan a barcode')}</b><span class="muted small" style="display:block">${A_('يجيب سعراته على طول','Gets its nutrition instantly')}</span></span></button>`:''}
+  <input class="field" id="fd-q" placeholder="${esc(t('fdQ'))}" autocomplete="off" value="${esc(fdSel&&fdSel.q||'')}">
   <div id="fd-p">${fdPanel()}</div><div class="list" id="fd-l">${fdList(fdSel&&fdSel.q)}</div>
-  <details class="list fd-cu"><summary style="padding:12px 14px;cursor:pointer">${t('fdCustom')}</summary><div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:8px">
+  <details class="list fd-cu" ${fdSel&&fdSel.bc?'open':''}><summary style="padding:12px 14px;cursor:pointer">${t('fdCustom')}</summary><div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:8px">
+  ${fdSel&&fdSel.bc?`<div class="muted small">${A_('باركود','Barcode')} <span class="num" dir="ltr">${esc(fdSel.bc)}</span> · ${A_('اكتب الأرقام من الملصق، وبيتذكره التطبيق المرة الجاية','Enter the label values once — it will be remembered')}</div>`:''}
   <input class="field" id="cf-n" placeholder="${esc(t('fdCName'))}"><div class="muted small">${t('fdPer')}</div>
   <div class="nu-in">${[['cf-k','nuKcal'],['cf-p','nuP'],['cf-c','nuC'],['cf-f','nuF']].map(([id,k])=>`<label><span class="muted small">${t(k)}</span><input class="field" id="${id}" inputmode="decimal"></label>`).join('')}</div>
   <button class="btn" data-act="cf-save">${t('fdSave')}</button></div></details>`}
 function openFood(){fdSel={q:''};openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sheet-close" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${t('fdCalc')}</h2></div></div><div class="tools" id="fd-b">${fdBody()}</div>`);setTimeout(()=>{const q=$('#fd-q');if(q)q.focus()},150)}
+function bcPick(f){fdSel=Object.assign(fdSel||{},{q:'',bc:null,k:f.id,mode:f.u?'n':'g',v:f.u?'1':'100'});$('#fd-b').innerHTML=fdBody();SH.scrollTop=0;const a=$('#fd-a');if(a){a.focus();a.select()}}
+async function bcScan(){const Z=natP('Azm');if(!Z)return;let r;try{r=await Z.scanBarcode()}catch(e){toast(A_('حدّث التطبيق عشان تستخدم الباركود','Update the app to use barcode scanning'));return}
+  if(!r||r.cancelled)return;if(r.denied){toast(A_('اسمح للتطبيق يستخدم الكاميرا من الإعدادات','Allow camera access in Settings'));return}
+  const code=String(r.code||'').replace(/\D/g,'')||String(r.code||'');if(!code)return;
+  const mine=(S.profile.customFood||[]).find(f=>f.bc===code);if(mine){bcPick(mine);return}
+  toast(A_('أدوّر على المنتج…','Looking it up…'));let p=null;
+  try{const res=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_ar,product_name_en,brands,nutriments,serving_quantity');const j=await res.json();if(j&&j.status===1)p=j.product}catch(e){}
+  const n=p&&p.nutriments||{},kc=+n['energy-kcal_100g']||(+n['energy_100g']?+n['energy_100g']/4.184:0);
+  if(!p||!(kc>0)){fdSel=Object.assign(fdSel||{},{q:'',k:null,bc:code});$('#fd-b').innerHTML=fdBody();toast(A_('ما لقيته، اكتب أرقامه من الملصق مرة وحدة','Not found — enter the label values once'));setTimeout(()=>{const c=$('#cf-n');if(c){c.scrollIntoView({block:'center'});c.focus()}},200);return}
+  const nm=[p.product_name_ar||p.product_name||p.product_name_en||code,p.brands?String(p.brands).split(',')[0].trim():''].filter(Boolean).join(' · '),r1=x=>Math.round((+x||0)*10)/10;
+  const f={id:'bc'+code,bc:code,ar:nm,en:p.product_name_en||nm,m:[Math.round(kc),r1(n.proteins_100g),r1(n.carbohydrates_100g),r1(n.fat_100g)]};
+  const sq=+p.serving_quantity;if(sq>0&&sq<2000){f.u=sq;f.un=['حصة '+Math.round(sq)+'غ'];f.ue=['serving '+Math.round(sq)+'g']}
+  S.profile.customFood=(S.profile.customFood||[]).filter(x=>x.id!==f.id).concat([f]);saveProfile();bcPick(f)}
 const fdRe=()=>{const p_=$('#fd-p');if(p_)p_.innerHTML=fdPanel()};
 SH.addEventListener('input',e=>{const el=e.target;
   if(el.id==='fd-q'){fdSel=Object.assign(fdSel||{},{q:el.value});$('#fd-l').innerHTML=fdList(el.value)}
@@ -2233,9 +2250,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   if(A==='fd-log'&&fdSel&&fdSel.k){const d=fdGet(fdSel.k),n=d.u&&fdSel.mode==='n'?+fdSel.v:0,a=n?n*d.u:+fdSel.v;if(!(a>0))return;
     const F_=Object.assign({},S.profile.food||{}),k=todayK();F_[k]=(F_[k]||[]).concat([{k:fdSel.k,a,n:n||undefined,meal:fdSel.meal||undefined}]);
     const keys=Object.keys(F_).sort();while(keys.length>45)delete F_[keys.shift()];S.profile.food=F_;saveProfile();toast(t('fdAdded')+' ✓');fdSel={q:'',meal:fdSel.meal};$('#fd-b').innerHTML=fdBody();if(tab==='home'||tab==='food')render(true)}
+  if(A==='bc-scan')bcScan();
   if(A==='fd-del'){const F_=Object.assign({},S.profile.food||{}),k=todayK();F_[k]=(F_[k]||[]).filter((x,i)=>i!==+b.dataset.i);S.profile.food=F_;saveProfile();render(true)}
   if(A==='cf-save'){const nm=$('#cf-n').value.trim(),v=['cf-k','cf-p','cf-c','cf-f'].map(id=>+normDigits($('#'+id).value)||0);if(!nm||!v[0]){toast(t('fdCName'));return}
-    const f={id:gid('cf'),ar:nm,en:nm,m:v};S.profile.customFood=(S.profile.customFood||[]).concat([f]);saveProfile();fdSel={q:'',k:f.id,mode:'g',v:'100'};$('#fd-b').innerHTML=fdBody()}});
+    const f={id:fdSel&&fdSel.bc?'bc'+fdSel.bc:gid('cf'),ar:nm,en:nm,m:v};if(fdSel&&fdSel.bc)f.bc=fdSel.bc;S.profile.customFood=(S.profile.customFood||[]).filter(x=>x.id!==f.id);S.profile.customFood=(S.profile.customFood||[]).concat([f]);saveProfile();fdSel={q:'',k:f.id,mode:'g',v:'100'};$('#fd-b').innerHTML=fdBody()}});
 
 /* ---------- food tab ---------- */
 Object.assign(T.ar,{foodTab:'الأكل',foodSub:'وجباتك وسعراتك',foodPeek:'الأكل',eatenOf:(a,b)=>'أكلت '+a+(b?' من '+b:'')+' سعرة'});

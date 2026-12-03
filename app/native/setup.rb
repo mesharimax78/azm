@@ -6,14 +6,14 @@ proj = Xcodeproj::Project.open("#{root}/App.xcodeproj")
 app = proj.targets.find { |t| t.name == 'App' }
 grp = proj.main_group['App']
 
-%w[AzmPlugin.swift MainViewController.swift AppDelegatePush.swift RestAttributes.swift App.entitlements].each do |f|
+%w[AzmPlugin.swift BarcodeScanner.swift MainViewController.swift AppDelegatePush.swift RestAttributes.swift App.entitlements].each do |f|
   FileUtils.cp("native/#{f}", "#{root}/App/#{f}")
 end
 FileUtils.mkdir_p("#{root}/RestWidget")
 %w[RestWidgetBundle.swift Info.plist].each { |f| FileUtils.cp("native/RestWidget/#{f}", "#{root}/RestWidget/#{f}") }
 
 attr_ref = nil
-%w[AzmPlugin.swift MainViewController.swift AppDelegatePush.swift RestAttributes.swift].each do |f|
+%w[AzmPlugin.swift BarcodeScanner.swift MainViewController.swift AppDelegatePush.swift RestAttributes.swift].each do |f|
   ref = grp.new_reference(f)
   attr_ref = ref if f == 'RestAttributes.swift'
   app.source_build_phase.add_file_reference(ref)
