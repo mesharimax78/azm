@@ -56,7 +56,8 @@ jobs:
           ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x| x.name=="App"}; g=p.main_group["App"]; f=g.new_reference("azm.wav"); t.resources_build_phase.add_file_reference(f); p.save; puts "sound added"' || echo "sound not added (default sound will be used)"
           ruby native/setup.rb
           /usr/libexec/PlistBuddy -c "Add :NSSupportsLiveActivities bool true" $P
-          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string عزم يستخدم الكاميرا عشان يقرأ باركود الأكل ويحسب سعراته." $P
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string عزم يستخدم الكاميرا عشان يقرأ باركود الأكل، وعشان تصوّر صورك مع فلاتر تمرينك." $P
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string عزم يحفظ الصور اللي تصوّرها بفلاتر التمرين في الصور." $P
           /usr/libexec/PlistBuddy -c "Add :NSHealthShareUsageDescription string عزم يحتاج الإذن عشان يحفظ تمارينك ووزنك في تطبيق الصحة." $P
           /usr/libexec/PlistBuddy -c "Add :NSHealthUpdateUsageDescription string عزم يحفظ تمارينك ووزنك في تطبيق الصحة إذا فعّلت الربط من الإعدادات." $P
           grep -n "MainViewController" ios/App/App/Base.lproj/Main.storyboard | head -2

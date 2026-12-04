@@ -3,6 +3,7 @@ import Capacitor
 import HealthKit
 import AVFoundation
 import WidgetKit
+import Photos
 #if canImport(ActivityKit)
 import ActivityKit
 #endif
@@ -19,7 +20,9 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     CAPPluginMethod(name: "healthSaveWorkout", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthSaveWeight", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
-    CAPPluginMethod(name: "widgetSet", returnType: CAPPluginReturnPromise)
+    CAPPluginMethod(name: "widgetSet", returnType: CAPPluginReturnPromise),
+    CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
+    CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise)
   ]
   private let hk = HKHealthStore()
 
@@ -130,5 +133,40 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     AzmShared.write(json)
     if #available(iOS 14.0, *) { WidgetCenter.shared.reloadTimelines(ofKind: "AzmHome") }
     call.resolve(["ok": AzmShared.read() != nil])
+  }
+
+  // MARK: Share / save a generated image
+  private func imgData(_ call: CAPPluginCall) -> Data? {
+    guard let b64 = call.getString("b64") else { return nil }
+    return Data(base64Encoded: b64, options: .ignoreUnknownCharacters)
+  }
+  @objc func shareImage(_ call: CAPPluginCall) {
+    guard let data = imgData(call) else { call.resolve(["ok": false]); return }
+    let png = call.getBool("png") ?? false
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("azm-\(Int(Date().timeIntervalSince1970)).\(png ? "png" : "jpg")")
+    do { try data.write(to: url) } catch { call.resolve(["ok": false]); return }
+    DispatchQueue.main.async {
+      guard let vc = self.bridge?.viewController else { call.resolve(["ok": false]); return }
+      let av = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+      av.completionWithItemsHandler = { _, done, _, _ in call.resolve(["ok": done]) }
+      if let pop = av.popoverPresentationController { pop.sourceView = vc.view; pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY - 60, width: 1, height: 1) }
+      var top = vc; while let p = top.presentedViewController { top = p }
+      top.present(av, animated: true)
+    }
+  }
+  @objc func saveImage(_ call: CAPPluginCall) {
+    guard let data = imgData(call) else { call.resolve(["ok": false]); return }
+    let save = {
+      PHPhotoLibrary.shared().performChanges({
+        PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)
+      }) { ok, err in call.resolve(["ok": ok, "err": err?.localizedDescription ?? ""]) }
+    }
+    if #available(iOS 14, *) {
+      PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
+        if st == .authorized || st == .limited { save() } else { call.resolve(["ok": false, "denied": true]) }
+      }
+    } else {
+      PHPhotoLibrary.requestAuthorization { st in if st == .authorized { save() } else { call.resolve(["ok": false, "denied": true]) } }
+    }
   }
 }
