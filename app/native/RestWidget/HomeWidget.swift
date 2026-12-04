@@ -5,7 +5,6 @@ private let slate = Color(red: 0x5F/255, green: 0x73/255, blue: 0x84/255)
 private let beige = Color(red: 0xE7/255, green: 0xE0/255, blue: 0xD6/255)
 private let ink = Color(red: 0x1F/255, green: 0x26/255, blue: 0x2C/255)
 private let muted = Color(red: 0x5A/255, green: 0x58/255, blue: 0x52/255)
-let azmGroup = "group.com.mesharimax78.azm"
 
 struct AzmData: Codable {
   var plan: String?      // today's routine name, nil = rest
@@ -25,7 +24,7 @@ struct AzmEntry: TimelineEntry { let date: Date; let d: AzmData? }
 
 struct AzmProvider: TimelineProvider {
   func load() -> AzmData? {
-    guard let s = UserDefaults(suiteName: azmGroup)?.string(forKey: "w"), let data = s.data(using: .utf8) else { return nil }
+    guard let s = AzmShared.read(), let data = s.data(using: .utf8) else { return nil }
     return try? JSONDecoder().decode(AzmData.self, from: data)
   }
   func placeholder(in context: Context) -> AzmEntry {

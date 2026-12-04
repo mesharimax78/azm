@@ -5,6 +5,6 @@
   <key>aps-environment</key><string>production</string>
   <key>com.apple.developer.healthkit</key><true/>
   <key>com.apple.developer.healthkit.access</key><array/>
-  <key>com.apple.security.application-groups</key><array><string>group.com.mesharimax78.azm</string></array>
+  <key>keychain-access-groups</key><array><string>SZT446T2A7.com.mesharimax78.azm.shared</string></array>
 </dict>
 </plist>

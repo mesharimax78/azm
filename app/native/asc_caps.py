@@ -24,10 +24,13 @@ def enable(bid_, cap):
     s, j = api('POST', '/v1/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': cap},
         'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': bid_}}}}})
     print('enable', cap, s, (j.get('errors') or [{}])[0].get('detail', ''))
-if wid:
-    s, j = api('GET', f'/v1/bundleIds/{wid}/bundleIdCapabilities')
-    if 'APP_GROUPS' not in {d['attributes']['capabilityType'] for d in j.get('data', [])}: enable(wid, 'APP_GROUPS')
-if 'APP_GROUPS' not in have: enable(app, 'APP_GROUPS')
+# App Groups is not used (widget data goes through a shared keychain group) — remove it if an earlier run enabled it
+for b_ in [app, wid]:
+    if not b_: continue
+    s, j = api('GET', f'/v1/bundleIds/{b_}/bundleIdCapabilities')
+    for d in j.get('data', []):
+        if d['attributes']['capabilityType'] == 'APP_GROUPS':
+            s2, _ = api('DELETE', '/v1/bundleIdCapabilities/' + d['id']); print('disable APP_GROUPS', s2)
 for cap in ['HEALTHKIT', 'PUSH_NOTIFICATIONS']:
     if cap not in have:
         s, j = api('POST', '/v1/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': cap},

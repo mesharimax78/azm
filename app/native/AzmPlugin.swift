@@ -127,9 +127,8 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
   // MARK: Home-screen widget
   @objc func widgetSet(_ call: CAPPluginCall) {
     guard let json = call.getString("json") else { call.resolve(["ok": false]); return }
-    let ud = UserDefaults(suiteName: "group.com.mesharimax78.azm")
-    ud?.set(json, forKey: "w")
+    AzmShared.write(json)
     if #available(iOS 14.0, *) { WidgetCenter.shared.reloadTimelines(ofKind: "AzmHome") }
-    call.resolve(["ok": ud != nil])
+    call.resolve(["ok": AzmShared.read() != nil])
   }
 }
