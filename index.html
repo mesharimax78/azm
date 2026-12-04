@@ -1478,7 +1478,7 @@ const SHFILTERS=[
    cols.forEach(([v,l],i)=>{const cx=x+w-cw*i-cw/2;shN(c,v,cx,y+250,{f:SHN(92),a:'center'});shT(c,l,cx,y+305,{f:SHF(34,700),a:'center',c:'rgba(255,255,255,.75)'});if(i)c.fillStyle='rgba(255,255,255,.2)',c.fillRect(x+w-cw*i-1,y+165,2,150)});
    c.fillStyle='rgba(255,255,255,.2)';c.fillRect(x+48,y+370,w-96,2);
    const p=L.prs[0]||L.tops[0];if(p){shT(c,(L.prs[0]?'🏆 ':'')+p.ex+(L.prs[0]?' — '+A_('رقم جديد','new PR'):''),SHW-96,y+460,{f:SHF(42,800)});shN(c,`${fmt(p.w)} × ${p.r}`,96,y+460,{f:SHN(44,800),a:'left',c:SHC.beige})}
-   c.save();shRR(c,SHW-96-200,60,200,84,42);c.fillStyle='rgba(255,255,255,.18)';c.fill();c.restore();shT(c,'عـزم',SHW-196,118,{f:SHF(44,900),a:'center'})}},
+   c.save();shRR(c,SHW-96-200,60,200,84,42);c.fillStyle='rgba(20,24,28,.38)';c.fill();c.restore();shT(c,'عـزم',SHW-196,118,{f:SHF(44,900),a:'center'})}},
  {id:'mag',n:'مجلة',need:'last',draw(c,d){const L=d.last;shShade(c,[[.25,0],[1,.72]],false);
    shN(c,shTon(L.vol),SHW-48,520,{f:SHN(300,800),a:'right',sh:true});shT(c,A_('طن رفعتها اليوم','tonnes lifted today'),SHW-54,600,{f:SHF(46,700),sh:true});
    c.fillStyle=SHC.beige;c.fillRect(SHW-54-100,700,100,9);
