@@ -10,7 +10,7 @@ grp = proj.main_group['App']
   FileUtils.cp("native/#{f}", "#{root}/App/#{f}")
 end
 FileUtils.mkdir_p("#{root}/RestWidget")
-%w[RestWidgetBundle.swift Info.plist].each { |f| FileUtils.cp("native/RestWidget/#{f}", "#{root}/RestWidget/#{f}") }
+%w[RestWidgetBundle.swift HomeWidget.swift Info.plist RestWidget.entitlements].each { |f| FileUtils.cp("native/RestWidget/#{f}", "#{root}/RestWidget/#{f}") }
 
 attr_ref = nil
 %w[AzmPlugin.swift BarcodeScanner.swift MainViewController.swift AppDelegatePush.swift RestAttributes.swift].each do |f|
@@ -23,6 +23,8 @@ grp.new_reference('App.entitlements')
 w = proj.new_target(:app_extension, 'RestWidget', :ios, '16.2', nil, :swift)
 wg = proj.main_group.new_group('RestWidget', 'RestWidget')
 w.source_build_phase.add_file_reference(wg.new_reference('RestWidgetBundle.swift'))
+w.source_build_phase.add_file_reference(wg.new_reference('HomeWidget.swift'))
+wg.new_reference('RestWidget.entitlements')
 wg.new_reference('Info.plist')
 w.source_build_phase.add_file_reference(attr_ref)
 %w[WidgetKit SwiftUI ActivityKit].each do |fw|

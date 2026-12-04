@@ -82,7 +82,8 @@ jobs:
           ls $APPB/PlugIns || echo "WARN: no PlugIns"
           grep -o '"AzmPlugin"' $APPB/capacitor.config.json || echo "WARN: AzmPlugin not in packageClassList"
           strings $APPB/App | grep -c "AzmPlugin" || echo "WARN: AzmPlugin class not in binary"
-          for f in $APPB/Frameworks/* $APPB/PlugIns/*; do [ -e "$f" ] && codesign --force --sign - "$f"; done
+          for f in $APPB/Frameworks/*; do [ -e "$f" ] && codesign --force --sign - "$f"; done
+          for f in $APPB/PlugIns/*; do [ -e "$f" ] && codesign --force --sign - --entitlements native/RestWidget/RestWidget.entitlements "$f"; done
           codesign --force --sign - --entitlements native/App.entitlements $APPB
           codesign -d --entitlements :- $APPB 2>/dev/null | head -20
           sed "s/__TEAM__/$TEAM_ID/" ExportOptions.plist > $RUNNER_TEMP/ExportOptions.plist

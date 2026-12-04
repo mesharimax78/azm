@@ -7,7 +7,10 @@ private let beige = Color(red: 0xE7/255, green: 0xE0/255, blue: 0xD6/255)
 
 @main
 struct RestWidgetBundle: WidgetBundle {
-  var body: some Widget { RestLiveActivity() }
+  var body: some Widget {
+    RestLiveActivity()
+    AzmHomeWidget()
+  }
 }
 
 struct RestTimerText: View {

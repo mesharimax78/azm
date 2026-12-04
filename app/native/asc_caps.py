@@ -16,10 +16,18 @@ def bid(ident, name):
     s, j = api('POST', '/v1/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {'identifier': ident, 'name': name, 'platform': 'IOS'}}})
     print('create', ident, s); return j.get('data', {}).get('id')
 app = bid('com.mesharimax78.azm', 'Azm')
-bid('com.mesharimax78.azm.RestWidget', 'Azm Rest Widget')
+wid = bid('com.mesharimax78.azm.RestWidget', 'Azm Rest Widget')
 s, j = api('GET', f'/v1/bundleIds/{app}/bundleIdCapabilities')
 have = {d['attributes']['capabilityType'] for d in j.get('data', [])}
 print('caps:', sorted(have))
+def enable(bid_, cap):
+    s, j = api('POST', '/v1/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': cap},
+        'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': bid_}}}}})
+    print('enable', cap, s, (j.get('errors') or [{}])[0].get('detail', ''))
+if wid:
+    s, j = api('GET', f'/v1/bundleIds/{wid}/bundleIdCapabilities')
+    if 'APP_GROUPS' not in {d['attributes']['capabilityType'] for d in j.get('data', [])}: enable(wid, 'APP_GROUPS')
+if 'APP_GROUPS' not in have: enable(app, 'APP_GROUPS')
 for cap in ['HEALTHKIT', 'PUSH_NOTIFICATIONS']:
     if cap not in have:
         s, j = api('POST', '/v1/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': cap},

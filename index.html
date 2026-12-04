@@ -889,9 +889,9 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 let col=null,sync='syncLocal';
 let pTimer=null,pBusy=false,pDirty=false;
 const clone=o=>JSON.parse(JSON.stringify(o));
-function saveProfile(){if(S.profile.active&&!autoBusy)S.profile.active.lastAct=Date.now();saveLocal();if(typeof natSyncSoon==='function')natSyncSoon();if(typeof SOC!=='undefined')SOC.bkDirty=true;if(!col)return;clearTimeout(pTimer);pTimer=setTimeout(()=>{pTimer=null;flushProfile()},700)}
+function saveProfile(){if(S.profile.active&&!autoBusy)S.profile.active.lastAct=Date.now();saveLocal();if(typeof natSyncSoon==='function')natSyncSoon();if(typeof widgetSoon==='function')widgetSoon();if(typeof SOC!=='undefined')SOC.bkDirty=true;if(!col)return;clearTimeout(pTimer);pTimer=setTimeout(()=>{pTimer=null;flushProfile()},700)}
 async function flushProfile(){if(pBusy){pDirty=true;return}pBusy=true;try{await col.doc('profile').set(clone(S.profile))}catch(e){dbErr(e)}pBusy=false;if(pDirty){pDirty=false;flushProfile()}}
-async function saveWorkout(w){S.workouts[w.id]=w;saveLocal();if(typeof socBackupSoon==='function')socBackupSoon(3000);if(col){try{await col.doc(w.id).set(clone(w))}catch(e){dbErr(e)}}}
+async function saveWorkout(w){S.workouts[w.id]=w;saveLocal();if(typeof widgetSoon==='function')widgetSoon();if(typeof socBackupSoon==='function')socBackupSoon(3000);if(col){try{await col.doc(w.id).set(clone(w))}catch(e){dbErr(e)}}}
 async function deleteWorkout(id){delete S.workouts[id];saveLocal();if(typeof socBackupSoon==='function')socBackupSoon(3000);if(col){try{await col.doc(id).delete()}catch(e){dbErr(e)}}}
 function dbErr(e){if(e&&e.code==='quota_exceeded')toast(t('quota'))}
 async function initCloud(){
@@ -1214,6 +1214,8 @@ function suggest(e){
   const atTop=work.filter(s=>(+s.w||0)>=top),up=atTop.every(s=>(+s.r||0)>=hiR);
   const inc=EXEQ[e.ex]==='dumbbell'?2:2.5,loR=tg?+tg[1]:hiR;
   if(deloadOn())return {w:Math.max(0,Math.round(top*0.9/inc)*inc),r:loR,up:false,dl:true};
+  if(!up){const tops=[];for(const w of sorted()){const x=w.ex.find(o=>o.ex===e.ex);if(!x)continue;const ws=x.sets.filter(o=>o.done!==false&&isWork(o));if(!ws.length)continue;tops.push([Math.max(...ws.map(o=>+o.w||0)),ws.reduce((n,o)=>n+(+o.r||0),0)]);if(tops.length>=3)break}
+    if(tops.length>=3&&tops.every(o=>o[0]===top)&&!(tops[0][1]>tops[1][1]))return {w:Math.max(0,Math.round(top*0.9/inc)*inc),r:hiR,up:false,stall:true}}
   return {w:up?top+inc:top,r:up?loR:hiR,up};
 }
 function exCard(e,i){
@@ -1223,7 +1225,7 @@ function exCard(e,i){
   ${VID[e.ex]?`<button class="ex-video" data-act="ex-info" data-id="${e.ex}" aria-label="${t('watch')}">${thumb(e.ex)}</button>`:''}<div class="ex-head">${VID[e.ex]?'':`<button class="thumb lg" data-act="ex-info" data-id="${e.ex}" aria-label="${t('watch')}">${thumb(e.ex)}</button>`}<div class="grow"><button class="ex-name-btn" data-act="ex-info" data-id="${e.ex}"><span class="ex-name">${esc(L(x.n))}</span></button><div class="muted small">${esc(musLabel(x))}${e.target?' · '+esc(t('target',e.sets.length,e.target)):''}</div></div>
   ${i>0?`<button class="mini-btn" data-act="ex-up" data-i="${i}" aria-label="${t('moveUp')}">${I.up}</button>`:''}<button class="mini-btn" data-act="ex-del" data-i="${i}" aria-label="${t('removeEx')}">${I.trash}</button></div>
   <input class="note-in" data-note="${esc(e.ex)}" value="${esc((S.profile.notes||{})[e.ex]||'')}" placeholder="${t('notePh')}" dir="auto" autocomplete="off" aria-label="${t('noteT')}">
-  ${sg?`<div class="sugg ${sg.up?'up':''}"><span>${sg.up?'↑ ':''}${esc(t('sugg',fmt(sg.w),sg.r))}<span class="muted"> · ${t(sg.dl?'suggDl':sg.up?'suggUp':'suggSame')}</span></span><button class="mini-txt" data-act="sugg-fill" data-i="${i}">${t('suggFill')}</button></div>`:''}
+  ${sg?`<div class="sugg ${sg.up?'up':''}"><span>${sg.up?'↑ ':''}${esc(t('sugg',fmt(sg.w),sg.r))}<span class="muted"> · ${sg.stall?A_('ثابت على نفس الوزن ٣ مرات، نزّل ١٠٪ وابنِ من جديد','Stuck 3 sessions — drop 10% and build back up'):t(sg.dl?'suggDl':sg.up?'suggUp':'suggSame')}</span></span><button class="mini-txt" data-act="sugg-fill" data-i="${i}">${t('suggFill')}</button></div>`:''}
   <div class="sets-grid"><div class="set-h"><span style="text-align:center">#</span><span>${t('colPrev')}</span><span>${t(cd?'colMin':bwo||tm?'colKgX':'colKg')}</span><span>${t(cd?'colKm':tm?'colSec':'colReps')}</span><span>✓</span></div>
   ${e.sets.map((s,j)=>{const p=prev?.[j]||prev?.[prev.length-1];return `<div class="set ${s.done?'done':(+s.r>0?'ready':'')}">
    ${cd?`<span class="sn">${j+1}</span><span class="prev">${p?setTxt(e.ex,p):'—'}</span>
@@ -1374,7 +1376,7 @@ function openSettings(){
   <label class="stg-row"><div class="stg-l"><span class="stg-ic">${I.bolt}</span><span>${t('sound')}</span></div><input type="checkbox" class="sw" id="snd" ${st.sound?'checked':''}></label>
   ${natP('Azm')?`<label class="stg-row"><div class="stg-l"><span class="stg-ic">${I.heart}</span><span>${A_('ربط Apple Health','Apple Health')}<span class="muted small" style="display:block;font-weight:400">${A_('يحفظ تمارينك ووزنك في تطبيق الصحة','Saves workouts and weight to Health')}</span></span></div><input type="checkbox" class="sw" id="hk" ${st.health?'checked':''}></label>`:''}</div></section>
   <section class="stg"><div class="stg-t">${A_('البيانات','Data')}</div><div class="stg-c">
-  ${row(I.check,t('saving'),'',false)}<p class="muted small" style="margin:-6px 0 0;padding:0 16px 12px">${t(sync)}</p>
+  ${socOn()&&SOC.sess?`${row(I.check,A_('نسخة احتياطية في حسابك','Backup in your account'),`<button class="pill-btn soft" data-act="stg-bk-now">${A_('احفظ الحين','Back up now')}</button>`,false)}<p class="muted small" style="margin:-6px 0 0;padding:0 16px 12px">${A_('تنحفظ تلقائيًا بعد كل تمرين، وترجع لك لو غيّرت جوالك وسجّلت بنفس الحساب.','Saved automatically after every workout, and restored if you sign in on a new phone.')} ${SOC.bkAt?A_('آخر حفظ: ','Last saved: ')+ago(SOC.bkAt):''}</p>`:`${row(I.check,t('saving'),'',false)}<p class="muted small" style="margin:-6px 0 0;padding:0 16px 12px">${t(sync)}${socOn()?' '+A_('سجّل في الشلة وتنحفظ نسخة من بياناتك في حسابك تلقائيًا.','Sign in to Crew and your data is backed up to your account automatically.'):''}</p>`}
   <div class="stg-row stack"><div class="stg-l"><span class="stg-ic">${I.down}</span><span>${t('backup')}</span></div>
   <div style="display:flex;flex-direction:column;gap:8px"><button class="btn primary" data-act="export-file">${t('backupBtn')}</button><button class="btn" data-act="export">${t('exportBtn')}</button>
   <textarea class="field" id="imp" placeholder="${t('importPh')}"></textarea><button class="btn" data-act="import">${t('importBtn')}</button><label class="btn" for="imp-file">${t('importFile')}</label><input type="file" id="imp-file" accept="application/json,.json,text/plain" hidden></div></div></div></section>
@@ -1420,6 +1422,15 @@ function healthWorkout(w){const Z=natP('Azm');if(!Z||!S.profile.settings.health|
 function healthWeight(v){const Z=natP('Azm');if(Z&&S.profile.settings.health)Z.healthSaveWeight({kg:v,date:Date.now()}).catch(()=>{})}
 function restNext(){const a=S.profile.active;if(!a)return '';for(const e of a.ex){const i=e.sets.findIndex(x=>!x.done);if(i>=0)return A_('التالي: ','Next: ')+exName(e.ex).replace(/\s*\(.*?\)/g,'')+' · '+A_('مجموعة ','set ')+(i+1)+(e.sets[i].w!==''?' · '+e.sets[i].w+' '+t('kg'):'')}return ''}
 function liveStart(){const Z=natP('Azm');if(!Z||!restEnd)return;Z.restStart({start:restEnd-restDur*1000,end:restEnd,title:t('rest'),next:restNext()}).catch(()=>{})}
+let wgT=null;function widgetSoon(){if(!natP('Azm'))return;clearTimeout(wgT);wgT=setTimeout(widgetPush,1500)}
+function widgetPush(){const Z=natP('Azm');if(!Z||!Z.widgetSet)return;try{
+  const now=new Date(),td=now.getDay(),ws=new Date(now);ws.setHours(0,0,0,0);ws.setDate(ws.getDate()-td);
+  const wk=sorted().filter(w=>w.end>=ws.getTime()),dn=new Set(wk.map(w=>new Date(w.end).getDay()));
+  const r=planR(td),d={plan:r?L(r.name):null,done:wk.length,goal:goal(),days:[0,1,2,3,4,5,6].map(x=>dn.has(x)?2:planR(x)?1:0),today:td,ar:lang()==='ar'};
+  if(S.profile.nutri){const tg=macros(nu()),sm=fdSum(fdLog());d.kGoal=Math.round(tg.kcal);d.kEaten=Math.round(sm[0]);d.kLeft=Math.max(0,d.kGoal-d.kEaten)}
+  const nm=typeof nextMeal==='function'?nextMeal():null;if(nm&&nm.m){d.meal=nm.m.name||t('mealName');d.mealTime=nm.m.time?t12(nm.m.time):''}
+  Z.widgetSet({json:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)widgetSoon()});
 function liveEnd(){const Z=natP('Azm');if(Z)Z.restEnd().catch(()=>{})}
 function restUnsched(){const LN=natP('LocalNotifications');if(LN){restNotif=false;LN.cancel({notifications:[{id:77}]}).catch(()=>{})}}
 
@@ -2573,6 +2584,7 @@ async function socAct(b,act){
     if(r==='accepted')await socEvent('join',{},'join');await socLoad(true);break}
   case 'soc-report':{const p=socWho(b.dataset.id);if(!await ask(A_(`تبلّغ عن ${p.name} وتحذفه من أصحابك؟ بنراجع البلاغ.`,`Report ${p.name} and remove them? We'll review it.`),A_('إبلاغ وحذف','Report & remove'),true))break;
     await sb('reports',{body:{reporter:SOC.me.id,reported:b.dataset.id,reason:'user_report'},prefer:'return=minimal'});const me=SOC.me.id,o=b.dataset.id,[x,y]=me<o?[me,o]:[o,me];await sb('friendships?a=eq.'+x+'&b=eq.'+y,{method:'DELETE'});toast(A_('وصل البلاغ، شكرًا','Report sent, thanks'));await socLoad(true);break}
+  case 'stg-bk-now':toast(await socBackup()?A_('انحفظت النسخة ✓','Backed up ✓'):A_('ما قدرنا نحفظ، جرّب بعدين','Backup failed, try later'));openSettings();break;
   case 'soc-bk-now':toast(await socBackup()?A_('انحفظت النسخة ✓','Backed up ✓'):A_('ما قدرنا نحفظ، جرّب بعدين','Backup failed, try later'));render(true);break;
   case 'soc-bk-restore':if(await ask(A_('نرجّع بياناتك من النسخة الاحتياطية؟ تمارينك الحالية تبقى وتنضاف لها.','Restore from your backup? Current workouts are kept and merged.'),A_('استرجاع','Restore'))){toast(await socRestore()?A_('رجعت بياناتك ✓','Restored ✓'):A_('ما فيه نسخة احتياطية','No backup found'))}break;
   case 'soc-ans':await rpc('answer_friend',{p_other:b.dataset.id,p_accept:b.dataset.v==='1'});await socLoad(true);break;

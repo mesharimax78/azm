@@ -2,6 +2,7 @@ import Foundation
 import Capacitor
 import HealthKit
 import AVFoundation
+import WidgetKit
 #if canImport(ActivityKit)
 import ActivityKit
 #endif
@@ -17,7 +18,8 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     CAPPluginMethod(name: "healthAuth", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthSaveWorkout", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthSaveWeight", returnType: CAPPluginReturnPromise),
-    CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise)
+    CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
+    CAPPluginMethod(name: "widgetSet", returnType: CAPPluginReturnPromise)
   ]
   private let hk = HKHealthStore()
 
@@ -120,5 +122,14 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
       AVCaptureDevice.requestAccess(for: .video) { ok in if ok { go() } else { call.resolve(["denied": true]) } }
     default: call.resolve(["denied": true])
     }
+  }
+
+  // MARK: Home-screen widget
+  @objc func widgetSet(_ call: CAPPluginCall) {
+    guard let json = call.getString("json") else { call.resolve(["ok": false]); return }
+    let ud = UserDefaults(suiteName: "group.com.mesharimax78.azm")
+    ud?.set(json, forKey: "w")
+    if #available(iOS 14.0, *) { WidgetCenter.shared.reloadTimelines(ofKind: "AzmHome") }
+    call.resolve(["ok": ud != nil])
   }
 }
