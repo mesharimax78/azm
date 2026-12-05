@@ -2747,7 +2747,7 @@ async function socAct(b,act){
   case 'soc-ch-del':if(await ask(A_('تحذف التحدي؟','Delete this challenge?'),A_('حذف','Delete'),true)){await sb('challenges?id=eq.'+b.dataset.id,{method:'DELETE'});await socLoad(true)}break;
   }}catch(e){toast(e.message==='signed_out'?A_('سجّل دخول من جديد','Please sign in again'):A_('صار خطأ في الاتصال، جرّب بعدين','Connection problem, try again'));SOC.busy=false;render(true)}
 }
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act^="soc-"],[data-act="ch-dur"]');if(b){ev.stopPropagation();socAct(b,b.dataset.act)}},true);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act^="soc-"],[data-act="ch-dur"],[data-act="share-open"],[data-act="share-now"],[data-act="stg-bk-now"]');if(b){ev.stopPropagation();socAct(b,b.dataset.act)}},true);
 document.addEventListener('change',ev=>{if(ev.target.id==='ch-m'){const m=ev.target.value;$('#ch-ex').hidden=!(m==='reps'||m==='volume')}});
 /* cloud backup of the whole log (signed-in crew members) */
 let bkT=null;
