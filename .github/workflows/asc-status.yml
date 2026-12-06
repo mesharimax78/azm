@@ -1,0 +1,36 @@
+name: ASC status (read-only)
+on:
+  push:
+    branches: [asc-status]
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - run: pip install pyjwt cryptography >/dev/null
+      - run: |
+          printf '%s' "$ASC_KEY_P8" > /tmp/k.p8
+          cat > /tmp/s.py <<'PY'
+          import os,time,json,urllib.request,urllib.error,jwt
+          key=open('/tmp/k.p8').read()
+          tok=jwt.encode({'iss':os.environ['ASC_ISSUER_ID'],'iat':int(time.time()),'exp':int(time.time())+900,'aud':'appstoreconnect-v1'},key,algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID'],'typ':'JWT'})
+          def g(p):
+              r=urllib.request.Request('https://api.appstoreconnect.apple.com'+p,headers={'Authorization':'Bearer '+tok})
+              try:
+                  with urllib.request.urlopen(r) as f: return json.loads(f.read())
+              except urllib.error.HTTPError as e: return {'err':e.code,'body':e.read().decode()[:300]}
+          a=g('/v1/apps?filter[bundleId]=com.mesharimax78.azm')['data'][0]['id']
+          print('APP',a)
+          bg=g(f'/v1/betaGroups?filter[app]={a}&limit=20')
+          for d in bg.get('data',[]):
+              at=d['attributes'];print('GROUP',at.get('name'),'internal',at.get('isInternalGroup'),'publicLinkEnabled',at.get('publicLinkEnabled'),'publicLink',at.get('publicLink'))
+          rs=g(f'/v1/betaAppReviewSubmissions?filter[build.app]={a}&limit=10&include=build')
+          bn={i['id']:i['attributes'].get('version') for i in rs.get('included',[])}
+          for d in rs.get('data',[]):
+              print('REVIEW build',bn.get(d['relationships']['build']['data']['id']),'state',d['attributes'].get('betaReviewState'),'submitted',d['attributes'].get('submittedDate'))
+          if 'err' in rs: print(rs)
+          PY
+          python3 /tmp/s.py
