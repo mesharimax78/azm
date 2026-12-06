@@ -29,11 +29,10 @@ jobs:
               at=d['attributes'];print('GROUP',at.get('name'),'internal',at.get('isInternalGroup'),'publicLinkEnabled',at.get('publicLinkEnabled'),'publicLink',at.get('publicLink'))
           bl=g(f'/v1/builds?filter[app]={a}&limit=30&sort=-uploadedDate&fields[builds]=version,processingState,expired')
           ids=[(d['id'],d['attributes']['version']) for d in bl.get('data',[])]
-          rs=g('/v1/betaAppReviewSubmissions?limit=50&filter[build]='+','.join(i for i,_ in ids))
-          vm=dict(ids)
-          for d in rs.get('data',[]):
-              print('REVIEW build',vm.get(d['relationships']['build']['data']['id']) if d.get('relationships') else '?','state',d['attributes'].get('betaReviewState'),'submitted',d['attributes'].get('submittedDate'))
-          if 'err' in rs: print(rs)
+          for i,v in ids[:12]:
+              r=g(f'/v1/builds/{i}/betaAppReviewSubmission')
+              d=r.get('data') or {}
+              print('REVIEW build',v,'state',(d.get('attributes') or {}).get('betaReviewState'),'submitted',(d.get('attributes') or {}).get('submittedDate'))
           for gid in [d['id'] for d in bg.get('data',[]) if d['attributes'].get('name')=='Public']:
               gb=g(f'/v1/betaGroups/{gid}/builds?fields[builds]=version')
               print('PUBLIC GROUP BUILDS',[d['attributes']['version'] for d in gb.get('data',[])])
