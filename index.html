@@ -2198,8 +2198,8 @@ function solveMeal(slot,P,C,F,r){
   const tot=[0,0,0,0];for(const it of items){const m=FD[it.k].m;for(let i=0;i<4;i++)tot[i]+=m[i]*it.a/100}
   return {items,tot:tot.map(Math.round)};
 }
-function itemTxt(it){const d=FD[it.k],ar=lang()==='ar';if(it.k==='veg')return t('salad');
-  if(d.u){const n=it.n,ext=it.k==='whey';
+function itemTxt(it){const d=FD[it.k]||fdGet(it.k)||{},ar=lang()==='ar';if(it.k==='veg')return t('salad');
+  if(d.u&&FD[it.k]){const n=it.n,ext=it.k==='whey';
     if(ar){const DU={egg:'بيضتين',dates:'تمرتين',banana:'موزتين',apple:'تفاحتين',whey:'٢ سكوب'};const w=n===2?DU[it.k]:(n>2&&n<11?d.un[1]:d.un[0]);return (n===2?'':n+' ')+w+(ext?' '+d.ar:'')}
     return n+' '+d.ue[n>1?1:0]+(ext?' of '+d.en.toLowerCase():'')}
   return `${it.a}${t('g')} ${ar?d.ar:d.en}`}
@@ -2360,7 +2360,7 @@ const todayK=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMont
 const fdLog=()=>(S.profile.food||{})[todayK()]||[];
 const fdMac=(k,a)=>{const d=fdGet(k);return d?d.m.map(v=>v*a/100):[0,0,0,0]};
 const fdSum=it=>it.reduce((t_,x)=>{const m=fdMac(x.k,x.a);return t_.map((v,i)=>v+m[i])},[0,0,0,0]);
-function fdAmtTxt(x){const d=fdGet(x.k);if(d&&d.u&&x.n){return itemTxt({k:x.k,n:x.n,a:x.a})}return `${Math.round(x.a)}${t('g')} ${fdName(d||{ar:'?',en:'?'})}`}
+function fdAmtTxt(x){const d=fdGet(x.k);if(d&&d.u&&x.n){if(!FD[x.k]){const ar=lang()==='ar',un=(ar?d.un:d.ue)||d.un||[];return `${x.n>1?x.n+' × ':''}${un[0]||Math.round(x.a)+t('g')} ${fdName(d)}`}return itemTxt({k:x.k,n:x.n,a:x.a})}return `${Math.round(x.a)}${t('g')} ${fdName(d||{ar:'?',en:'?'})}`}
 function foodCard(){
   const it=fdLog(),tg=S.profile.nutri?macros(nu()):null;
   if(!it.length)return `<div class="list"><button class="item" data-act="fd-open" style="text-align:start"><div class="grow"><div class="t">${t('fdCalc')}</div><div class="meta"><span>${t('fdEmpty')}</span></div></div><span class="link">${t('fdAdd')}</span></button></div>`;
