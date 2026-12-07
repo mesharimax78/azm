@@ -32,7 +32,7 @@ jobs:
           gid=[d['id'] for d in g(f'/v1/betaGroups?filter[app]={a}&limit=20')['data'] if d['attributes']['name']=='Public'][0]
           w('PATCH',f'/v1/betaGroups/{gid}',{'data':{'type':'betaGroups','id':gid,'attributes':{'publicLinkEnabled':True,'publicLinkLimitEnabled':False}}})
           for _ in range(60):
-              bl=g(f'/v1/builds?filter[app]={a}&filter[version]=152&fields[builds]=version,processingState,usesNonExemptEncryption,expired')
+              bl=g(f'/v1/builds?filter[app]={a}&filter[version]=&fields[builds]=version,processingState,usesNonExemptEncryption,expired')
               if bl.get('data') and bl['data'][0]['attributes']['processingState']=='VALID': break
               print('waiting',bl.get('data') and bl['data'][0]['attributes']['processingState']);time.sleep(30)
           b=bl['data'][0];bid=b['id'];print('BUILD',b['attributes'])
@@ -40,7 +40,7 @@ jobs:
               w('PATCH',f'/v1/builds/{bid}',{'data':{'type':'builds','id':bid,'attributes':{'usesNonExemptEncryption':False}}})
           loc=g(f'/v1/builds/{bid}/betaBuildLocalizations')
           if not loc.get('data'):
-              w('POST','/v1/betaBuildLocalizations',{'data':{'type':'betaBuildLocalizations','attributes':{'locale':'en-US','whatToTest':'New dead hang exercise, reworked hammer curl animation.'},'relationships':{'build':{'data':{'type':'builds','id':bid}}}}})
+              w('POST','/v1/betaBuildLocalizations',{'data':{'type':'betaBuildLocalizations','attributes':{'locale':'en-US','whatToTest':'Weight goal plan in Progress > Body, dead hang, new hammer curl.'},'relationships':{'build':{'data':{'type':'builds','id':bid}}}}})
           w('POST',f'/v1/betaGroups/{gid}/relationships/builds',{'data':[{'type':'builds','id':bid}]})
           w('POST','/v1/betaAppReviewSubmissions',{'data':{'type':'betaAppReviewSubmissions','relationships':{'build':{'data':{'type':'builds','id':bid}}}}})
           time.sleep(5)
