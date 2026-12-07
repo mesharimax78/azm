@@ -442,6 +442,36 @@ select.field{appearance:none;-webkit-appearance:none}
 .fd-row{padding:10px 14px}.fd-pan{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--plate);border-radius:var(--r);background:var(--surface)}
 .nu-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.nu-in label{display:flex;flex-direction:column;gap:4px}.fd-cu{display:block}
 .meal-row{gap:8px;padding:8px 10px}.meal-row .field{min-width:0}.meal-next .t{font-size:16px}
+
+.wg{display:flex;flex-direction:column;gap:10px}.wg .sec-head{margin:0}
+.wg-hero{gap:12px}.wg-big{font-size:34px;font-weight:800;display:block;line-height:1.1;margin:4px 0}.wg-big small{font-size:15px;opacity:.85}
+.wg-ring{--p:0;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--hero-btn) calc(var(--p)*1%),rgba(255,255,255,.22) 0)}
+.wg-ring span{width:50px;height:50px;border-radius:50%;background:var(--hero);display:grid;place-items:center;font-weight:700;font-size:14px}
+.wg-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}.wg-ok{background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-weight:700}
+.wg .bar,.wg-all .bar{height:7px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:6px}.wg .bar b{display:block;height:100%;background:var(--plate);border-radius:99px}
+.wg-all{display:flex;flex-direction:column;gap:2px;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.wg-all .link{align-self:flex-start}
+.wg-todos{display:flex;flex-direction:column;gap:8px}.wg-todo{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:start;font:inherit;color:inherit;width:100%}
+button.wg-todo{cursor:pointer}.wg-todo .t{font-weight:600;font-size:14px}.wg-todo .bar{height:5px}
+.wg-todo .tk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
+.wg-todo.ok .tk{background:var(--plate);border-color:var(--plate);color:var(--plate-ink)}.wg-todo.warn .tk{border-color:#c8902a;color:#c8902a}
+.wg-tip{background:#c8902a1f;border:1px solid #c8902a55;border-radius:16px;padding:12px 14px}.wg-tip p{margin:4px 0 0;font-size:13.5px}
+.wg-bc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wg-bc .num{font-size:19px;font-weight:700;display:block}
+.wg-form{display:flex;flex-direction:column;gap:10px}
+.wg-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}.wg-rng{font-size:22px;font-weight:800;color:var(--plate)}.wg-rng small{font-size:13px}
+.wg-scale{position:relative;display:flex;height:12px;border-radius:99px;margin:28px 0 2px}.wg-scale i{display:block;height:100%}.wg-scale .z1{background:#9fb4c4;border-start-start-radius:99px;border-end-start-radius:99px}.wg-scale .z2{background:#5fa77a}.wg-scale .z3{background:#d9a441}.wg-scale .z4{background:#c9644f;border-start-end-radius:99px;border-end-end-radius:99px}
+.wg-scale .mk{position:absolute;top:-4px;width:4px;height:20px;border-radius:3px;background:var(--fg);transform:translateX(50%)}[dir=ltr] .wg-scale .mk{transform:translateX(-50%)}
+.wg-scale .mk em{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:11px;font-weight:700;background:var(--fg);color:var(--bg);border-radius:6px;padding:1px 6px}
+.wg-scale .mk.tg{background:#2f8a55;top:-4px}.wg-scale .mk.tg em{background:#2f8a55;color:#fff;bottom:auto;top:22px}
+.wg-leg{display:flex;text-align:center;font-size:11px;color:var(--muted);margin-top:18px}
+.wg-sug{display:flex;align-items:center;gap:10px;background:var(--plate-soft);border-radius:16px;padding:12px 14px}.wg-sug .grow{display:flex;flex-direction:column}.wg-sug b{font-size:20px;color:var(--plate)}
+.wg-dir{align-self:flex-start;border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;background:var(--plate-soft);color:var(--plate)}
+.wg-pace{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wg-pace button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 4px 10px;font:inherit;color:inherit;cursor:pointer}
+.wg-pace button span{font-size:12.5px;color:var(--muted)}.wg-pace button i{position:absolute;top:-9px;font-style:normal;font-size:10px;background:#c8902a;color:#fff;border-radius:99px;padding:0 7px}.wg-pace button[aria-pressed="true"]{border:2px solid var(--plate);background:var(--plate-soft)}
+.wg-plan{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}.wg-plan>b{font-size:20px;color:var(--plate)}
+.wg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:6px}.wg-grid div{display:flex;flex-direction:column;background:var(--surface2);border-radius:12px;padding:8px 2px}.wg-grid b{font-size:16px}.wg-grid span{font-size:11px;color:var(--muted)}
+.wg-warn{margin:0;font-size:13px;background:color-mix(in srgb,var(--danger) 12%,transparent);border-radius:12px;padding:8px 10px}
+.wg-ib{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wg-ib label{display:flex;flex-direction:column;gap:3px}.wg-ib .fu{position:relative}.wg-ib .fu .field{padding-inline-end:52px}.wg-ib .fu i{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--muted)}
+.wg-months .item.cur{background:var(--plate-soft)}.wg-months .mdot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}.wg-months .mdot.done{background:var(--plate);border-color:var(--plate)}.wg-months .mdot.now{border-color:var(--plate);box-shadow:0 0 0 4px var(--plate-soft)}
 </style>
 
 <div id="app" dir="rtl">
@@ -1721,7 +1751,7 @@ function vBody(){
   let cmp='';
   if(phSel.length===2){const [a,b]=phSel.map(id=>ph.find(p=>p.id===id)).filter(Boolean).sort((x,y)=>x.t-y.t);if(a&&b)cmp=`<div class="ph-cmp"><figure><img src="${phUrl(a.id)}" alt="${t('phBefore')}"><figcaption>${t('phBefore')} · ${dStr(a.t,{day:'numeric',month:'short',year:'numeric'})}</figcaption></figure><figure><img src="${phUrl(b.id)}" alt="${t('phAfter')}"><figcaption>${t('phAfter')} · ${dStr(b.t,{day:'numeric',month:'short',year:'numeric'})}</figcaption></figure></div><p class="muted small" style="text-align:center;margin:0">${t('phDays',Math.round((b.t-a.t)/864e5))}</p>`}
   else if(phSel.length===1)cmp=`<div class="row"><span class="muted small grow" style="align-self:center">${t('phSel1')}</span><button class="btn sm danger-ghost" data-act="ph-del">${t('phDel')}</button></div>`;
-  return `<header class="top"><div><div class="eyebrow">${t('bodySub')}</div><h1>${t('body')}</h1></div>${topActs()}</header>${psSeg()}
+  return `<header class="top"><div><div class="eyebrow">${t('bodySub')}</div><h1>${t('body')}</h1></div>${topActs()}</header>${psSeg()}${window.WG_READY?wgSection():''}
   <section class="bw"><div class="sec-head"><h3>${t('bwT')}</h3></div>
    ${last?`<div class="stats"><div class="stat"><span class="eyebrow">${t('mLatest')}</span><span class="num">${fmt(last.v)} <small class="muted">${t('kgU')}</small></span></div><div class="stat"><span class="eyebrow">${t('since')}</span><span class="num" dir="ltr">${sgn(last.v-first.v)}</span></div><div class="stat"><span class="eyebrow">${t('last30')}</span><span class="num" dir="ltr">${m30?sgn(last.v-m30.v):'—'}</span></div></div>
    <div class="chart"><div class="eyebrow" style="margin:0 4px 6px">${t('bwChart')}</div>${lineChart(bw.map(x=>({t:x.t,v:x.v})),t('bwChart'),'need2bw')}</div>`:`<p class="muted small" style="margin:0">${t('bwNone')}</p>`}
@@ -2120,8 +2150,9 @@ const nu=()=>Object.assign({sex:'m',age:'',h:'',w:'',act:2,goal:'keep'},S.profil
 function macros(o){
   const w=+o.w||curBW(),h=+o.h,a=+o.age;if(!(w>0&&h>0&&a>0))return null;
   const bmr=10*w+6.25*h-5*a+(o.sex==='f'?-161:5),tdee=bmr*[1.375,1.55,1.725][(+o.act||2)-1];
-  const kcal=Math.round(tdee*(o.goal==='cut'?0.8:o.goal==='bulk'?1.1:1)/10)*10;
-  const P=Math.round(w*(o.goal==='cut'?2.2:1.8)/5)*5,F=Math.round(kcal*0.25/9/5)*5,C=Math.max(0,Math.round((kcal-P*4-F*9)/4/5)*5);
+  const g_=window.WG_READY&&window.WGget(),gp=g_&&g_.nutri!==false;
+  const kcal=gp?wgKcal(g_,tdee,w):Math.round(tdee*(o.goal==='cut'?0.8:o.goal==='bulk'?1.1:1)/10)*10;
+  const P=gp?wgProt(g_,w):Math.round(w*(o.goal==='cut'?2.2:1.8)/5)*5,F=Math.round(kcal*0.25/9/5)*5,C=Math.max(0,Math.round((kcal-P*4-F*9)/4/5)*5);
   return {kcal,P,C,F,water:Math.round(w*0.035*10)/10};
 }
 function nuGrid(m){const nm=(S.profile.meals||[]).length;
@@ -2130,7 +2161,7 @@ function nuGrid(m){const nm=(S.profile.meals||[]).length;
 function nutriCard(){
   const m=S.profile.nutri?macros(nu()):null;
   if(!m)return `<div class="list"><button class="item" data-act="nu-open" style="text-align:start"><div class="grow"><div class="t">${t('nuT')}</div><div class="meta"><span>${t('nuEmpty')}</span></div></div><span class="link">${t('nuSet')}</span></button></div>`;
-  const o=nu();return `<section><div class="sec-head"><h3>${t('nuT')} · <span class="muted small">${t(o.goal==='cut'?'nuCut':o.goal==='bulk'?'nuBulk':'nuKeep')}</span></h3><button class="link" data-act="nu-open">${t('edit2')}</button></div><div class="list">${nuGrid(m)}</div><div class="list" style="margin-top:10px">${suggBlock(m)}</div></section>`;
+  const o=nu();return `<section><div class="sec-head"><h3>${t('nuT')} · <span class="muted small">${window.WG_READY&&window.WGget()&&window.WGget().nutri!==false?A_('حسب خطة الوزن','From your weight plan'):t(o.goal==='cut'?'nuCut':o.goal==='bulk'?'nuBulk':'nuKeep')}</span></h3><button class="link" data-act="nu-open">${t('edit2')}</button></div><div class="list">${nuGrid(m)}</div><div class="list" style="margin-top:10px">${suggBlock(m)}</div></section>`;
 }
 function nuBody(){const o=nu(),m=macros(o),ch=(k,v,l)=>`<button data-act="nu-set" data-k="${k}" data-v="${v}" aria-pressed="${String(o[k])===String(v)}">${l}</button>`;
   return `<div class="eyebrow">${t('nuGoal')}</div><div class="chips">${ch('goal','cut',t('nuCut'))}${ch('goal','keep',t('nuKeep'))}${ch('goal','bulk',t('nuBulk'))}</div>
@@ -2816,6 +2847,187 @@ function socBoot(){
 
 applyLang();applyTheme();render();socBoot();setTimeout(autoCloseWorkout,800);
 initCloud().then(ok=>{if(!ok)setTimeout(initCloud,600)});
+
+/* ---------- weight goal plan («هدفي») — lives in Progress → Body ---------- */
+const WG_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const WG_MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const wgMonthName=k=>{const [y,m]=k.split('-').map(Number),cy=new Date().getFullYear();return lang()==='en'?WG_MON_EN[m-1]+(y!==cy?' '+y:''):WG_MON[m-1]+(y!==cy?' '+y:'')};
+const wgMK=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const wgNextMK=k=>{let [y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')};
+const wgMonthStart=k=>{const [y,m]=k.split('-').map(Number);return new Date(y,m-1,1).getTime()};
+const wgR1=v=>Math.round(v*10)/10;
+const wgFT=(a,b)=>A_(`من ${fmt(a)} إلى ${fmt(b)}`,`${fmt(a)} → ${fmt(b)}`);
+const WG=()=>S.profile.wgoal||null;
+/* average weight of the last 7 days that have weigh-ins (smooths water swings) */
+function wgAvgW(until){const u=until||Date.now()+1,b=(S.profile.bw||[]).filter(x=>x.t<=u).sort((a,c)=>a.t-c.t);if(!b.length)return 0;const last=b[b.length-1].t,r=b.filter(x=>x.t>=last-7*864e5);return r.reduce((a,x)=>a+ +x.v,0)/r.length}
+const wgComp=()=>(S.profile.comp||[]).slice().sort((a,b)=>a.t-b.t);
+/* pace presets: gain = kg per month, loss = % body weight per week */
+const WG_PACE={gain:{m:[0.8,1.2,1.8],f:[0.5,0.8,1.2]},loss:[0.5,0.75,1.0]};
+function wgMonthDelta(g,w){if(g.dir==='gain')return WG_PACE.gain[g.sex==='f'?'f':'m'][g.pace];const p=WG_PACE.loss[g.pace]/100;return -(w*(1-Math.pow(1-p,4.345)))}
+/* month-by-month plan from a starting weight */
+function wgBuild(g,from,mk){const out=[];let w=from,k=mk;
+  for(let i=0;i<48;i++){const d=wgMonthDelta(g,w);let to=w+d;
+    if((g.dir==='gain'&&to>=g.target)||(g.dir==='loss'&&to<=g.target)){out.push({k,from:wgR1(w),to:wgR1(g.target)});break}
+    out.push({k,from:wgR1(w),to:wgR1(to)});w=to;k=wgNextMK(k)}
+  return out}
+/* healthy range for height, suggested target (uses lean mass when body fat is known) */
+function wgSuggest(o){const h=+o.h/100,w=+o.w;if(!(h>1.2&&h<2.3))return null;
+  const lo=18.5*h*h,hi=24.9*h*h,mid=(o.sex==='f'?21.5:22.5)*h*h;let s=mid,why='bmi';
+  const bf=+o.bf;if(bf>3&&bf<60&&w>0){const lean=w*(1-bf/100),tbf=o.sex==='f'?0.23:0.15;s=lean/(1-tbf);why='lean'}
+  s=Math.min(Math.max(s,lo+1),hi);
+  let first=null;if(w>0&&w-s>w*0.15)first=wgR1(w*0.9);
+  return {lo:wgR1(lo),hi:wgR1(hi),s:Math.round(s),why,first}}
+/* daily calories / protein for the plan (fed into the food tab) */
+function wgKcal(g,tdee,w){const m=wgMonthDelta(g,w);let k=tdee+m*7700/30.4+(g.adj||0);const floor=g.sex==='f'?1200:1500;return Math.max(floor,Math.round(k/10)*10)}
+function wgProt(g,w){return Math.round((g.dir==='loss'?Math.min(w,g.target+10)*2.0:w*1.8)/5)*5}
+function wgCur(){const g=WG();if(!g)return null;const mk=wgMK(Date.now());let m=(g.months||[]).find(x=>x.k===mk);if(!m)m=(g.months||[])[(g.months||[]).length-1];return m}
+/* ---------- weekly checklist (auto-filled from the app) ---------- */
+function wgWeekStats(){const s=weekStart(Date.now()),e=s+WK,F=S.profile.food||{},days=[];
+  for(let d=s;d<Math.min(e,Date.now()+1);d+=864e5)days.push(dKey(d));
+  const tot=days.map(k=>F[k]&&F[k].length?fdSum(F[k]):null).filter(Boolean);
+  const ws=Object.values(S.workouts).filter(w=>w.end>=s&&w.end<e);
+  let cMin=0,cN=0;ws.forEach(w=>{let m=0;w.ex.forEach(x=>{if(isCd(x.ex))x.sets.forEach(z=>{if(z.done)m+=+z.r||0})});if(m>0){cN++;cMin+=m}});
+  const wi=(S.profile.bw||[]).filter(x=>x.t>=s&&x.t<e).length;
+  return {days:days.length,food:tot,workouts:ws.filter(w=>w.ex.some(x=>!isCd(x.ex))).length,cMin,cN,wi,wk:String(s)}}
+function wgChecklist(g,mm){const o=nu(),mc=S.profile.nutri?macros(o):null,st=wgWeekStats(),gl=goal(),it=[];
+  if(mc){const ok=st.food.filter(f=>g.dir==='gain'?f[0]>=mc.kcal*0.9:f[0]<=mc.kcal*1.08&&f[0]>=mc.kcal*0.6).length;
+    it.push({t:A_(`كل ${fmt(mc.kcal)} سعرة باليوم`,`Eat ${fmt(mc.kcal)} kcal a day`),s:A_(`${ok} من ${st.days} أيام هالأسبوع`,`${ok} of ${st.days} days this week`),p:ok/Math.max(1,st.days),done:ok>=st.days&&st.days>=7});
+    const pav=st.food.length?st.food.reduce((a,f)=>a+f[1],0)/st.food.length:0,pw=pav>0&&pav<mc.P*0.9;
+    it.push({t:A_(`بروتين ${mc.P} ج باليوم`,`Protein ${mc.P} g a day`),s:st.food.length?A_(`متوسطك ${Math.round(pav)} ج`,`Your average ${Math.round(pav)} g`)+(pw?A_(': زِد بيضتين أو علبة زبادي يوناني',': add two eggs or a Greek yogurt'):''):A_('سجّل أكلك في تبويب الأكل','Log your food in the Food tab'),p:mc.P?Math.min(1,pav/mc.P):0,warn:pw,done:pav>=mc.P*0.95})}
+  else it.push({t:A_('احسب احتياجك اليومي','Set up your daily needs'),s:A_('عشان تطلع لك السعرات والبروتين حسب خطتك','To get calories and protein for your plan'),act:'nu-open',p:0});
+  it.push({t:A_(`${gl} تمارين بالأسبوع وزِد الأوزان تدريجيًا`,`${gl} workouts a week, add weight gradually`),s:A_(`${st.workouts} من ${gl}`,`${st.workouts} of ${gl}`),p:st.workouts/gl,done:st.workouts>=gl});
+  const cd=g.dir==='loss'?{n:3,m:mm.idx===0?25:mm.idx===1?30:35}:{n:2,m:20};
+  it.push({t:g.dir==='loss'?A_(`كارديو ${cd.n}×${cd.m} د بالأسبوع (سير مائل، دراجة، أوبتيكال أو درج)`,`Cardio ${cd.n}×${cd.m} min a week (incline walk, bike, elliptical or stairs)`):A_(`كارديو خفيف ${cd.n}×${cd.m} د لصحة القلب`,`Light cardio ${cd.n}×${cd.m} min for heart health`),s:A_(`${st.cN} من ${cd.n} · ${Math.round(st.cMin)} من ${cd.n*cd.m} دقيقة`,`${st.cN} of ${cd.n} · ${Math.round(st.cMin)} of ${cd.n*cd.m} min`),p:Math.min(1,st.cMin/(cd.n*cd.m)),done:st.cN>=cd.n&&st.cMin>=cd.n*cd.m});
+  if(g.dir==='loss')it.push({t:A_('امشِ 8–10 آلاف خطوة باليوم','Walk 8–10k steps a day'),s:A_('علّم عليها بنفسك','Tick it yourself'),tick:'steps'});
+  it.push({t:A_('وزّن نفسك 3 مرات بالأسبوع','Weigh in 3 times a week'),s:A_(`الصبح قبل الأكل · ${st.wi} من 3`,`Mornings before eating · ${st.wi} of 3`),p:Math.min(1,st.wi/3),done:st.wi>=3});
+  it.push({t:A_('نام 7–9 ساعات','Sleep 7–9 hours'),s:A_('علّم عليها بنفسك','Tick it yourself'),tick:'sleep'});
+  const tk=(g.ticks||{})[st.wk]||{};it.forEach(x=>{if(x.tick)x.done=!!tk[x.tick]});
+  return it}
+const WG_TIPS={gain:[['صعب تاكل كثير؟ أضف سعرات سهلة بدون ما تشبع: حليب كامل الدسم، مكسرات، زبدة فول سوداني، تمر، زيت زيتون على الأكل.','Struggling to eat enough? Add easy calories: whole milk, nuts, peanut butter, dates, olive oil on your food.'],['قسّم أكلك على 4–5 وجبات بدل 3، وخل وجبة قبل النوم فيها بروتين.','Split your food into 4–5 meals instead of 3, with a protein meal before bed.'],['الزيادة البطيئة أغلبها عضل. لو زاد وزنك أكثر من الخطة بكثير، الخطة بتهدّيك.','Slow gains are mostly muscle. If you gain much faster than planned, the plan will ease off.']],
+ loss:[['البروتين العالي يحافظ على عضلك ويشبعك أطول. حطه في كل وجبة.','High protein protects your muscle and keeps you full longer. Put it in every meal.'],['المشي اليومي يحرق أكثر مما تتوقع، ويخليك تنزل بدون ما تنقص أكلك زيادة.','Daily walking burns more than you think, without cutting food further.'],['الوزن يتذبذب يوميًا مع الموية. الخطة تعتمد على متوسط الأسبوع، فلا تقلق من رقم يوم واحد.','Weight swings daily with water. The plan uses the weekly average, so ignore single-day jumps.']]};
+/* ---------- UI ---------- */
+function wgSection(){const g=WG();
+  if(!g)return `<section><div class="sec-head"><h3>${A_('هدفي','My goal')}</h3></div><div class="list"><button class="item" data-act="wg-open" style="text-align:start"><div class="grow"><div class="t">${A_('حدّد هدف وزنك','Set a weight goal')}</div><div class="meta"><span>${A_('نقسّمه لأهداف شهرية ونقول لك وش تسوي كل شهر، ونقترح لك الوزن المناسب لطولك','We split it into monthly targets, tell you what to do each month, and suggest a healthy weight for your height')}</span></div></div><span class="link">${A_('ابدأ','Start')}</span></button></div></section>`;
+  const mm=wgCur(),idx=(g.months||[]).indexOf(mm),cw=wgAvgW()||g.w0,need=mm.to-mm.from,doneKg=cw-mm.from;
+  const pct=need?Math.max(0,Math.min(100,Math.round(doneKg/need*100))):100;
+  const total=g.target-g.w0,allPct=total?Math.max(0,Math.min(100,Math.round((cw-g.w0)/total*100))):100;
+  const now=Date.now(),ms=Math.max(wgMonthStart(mm.k),g.t0||0),me=wgMonthStart(wgNextMK(mm.k)),frac=Math.min(1,Math.max(0,(now-ms)/(me-ms))),left=Math.max(0,Math.ceil((me-now)/864e5));
+  const exp=need*frac,ok=need===0||doneKg/need>=frac*0.75-0.05;
+  const reached=(g.dir==='gain'&&cw>=g.target)||(g.dir==='loss'&&cw<=g.target);
+  const sg=v=>(v>0?'+':'')+fmt(wgR1(v));
+  const items=wgChecklist(g,{idx:Math.max(0,idx)});
+  const tips=WG_TIPS[g.dir],tip=tips[(Math.max(0,idx))%tips.length];
+  const cp=wgComp(),cl=cp[cp.length-1];
+  return `<section class="wg"><div class="sec-head"><h3>${A_('هدفي','My goal')}</h3><button class="link" data-act="wg-open">${A_('تعديل','Edit')}</button></div>
+  <div class="next wg-hero"><div class="kc-top"><div><div class="eyebrow">${A_(`خطة ${wgMonthName(mm.k)} · الشهر ${idx+1} من ${g.months.length}`,`${wgMonthName(mm.k)} plan · month ${idx+1} of ${g.months.length}`)}</div>
+   <b class="wg-big num" dir="ltr">${sg(need)} <small>${t('kgU')}</small></b><span class="small" style="opacity:.9">${wgFT(mm.from,mm.to)} · ${A_('متوسط وزنك','your average')} <bdi dir="ltr">${fmt(wgR1(cw))}</bdi></span></div>
+   <div class="wg-ring" style="--p:${pct}"><span class="num">${pct}٪</span></div></div>
+   <div class="kc-bar"><i style="width:${pct}%"></i></div>
+   <div class="wg-foot"><span>${reached?A_('وصلت هدفك 🏆','Goal reached 🏆'):A_(`باقي ${left} يوم`,`${left} days left`)}</span><span class="wg-ok">${reached?'🏆':(now-ms)<6*864e5&&doneKg/need<0.3?A_('⏳ توّك بادي','⏳ Just started'):ok?A_('✅ على المسار','✅ On track'):A_('🟡 أبطأ شوي','🟡 A bit behind')}</span></div></div>
+  <div class="wg-all"><span>${A_('الهدف الكامل','Full goal')}: ${wgFT(g.w0,g.target)}</span><div class="bar"><b style="width:${allPct}%"></b></div><button class="link small" data-act="wg-plan">${A_('الخطة شهر بشهر','Month-by-month plan')}</button></div>
+  <div class="sec-head" style="margin-top:6px"><h3>${A_('وش تسوي هالشهر','This month')}</h3><span class="muted small">${A_('يتحدث تلقائيًا','Updates automatically')}</span></div>
+  <div class="wg-todos">${items.map(x=>`<${x.tick||x.act?'button':'div'} class="wg-todo ${x.done?'ok':''} ${x.warn?'warn':''}" ${x.tick?`data-act="wg-tick" data-v="${x.tick}"`:x.act?`data-act="${x.act}"`:''}><span class="tk">${x.done?'✓':x.warn?'!':''}</span><div class="grow"><div class="t">${x.t}</div><div class="muted small">${x.s}</div>${x.p!=null?`<div class="bar"><b style="width:${Math.round(Math.min(1,x.p)*100)}%"></b></div>`:''}</div></${x.tick||x.act?'button':'div'}>`).join('')}</div>
+  <div class="wg-tip"><b>💡 ${A_('نصيحة الشهر','Tip of the month')}</b><p>${lang()==='en'?tip[1]:tip[0]}</p></div>
+  <div class="sec-head" style="margin-top:6px"><h3>${A_('تركيب الجسم','Body composition')}</h3><button class="link" data-act="wg-comp">${A_('+ نتيجة InBody','+ InBody result')}</button></div>
+  ${cl?`<div class="wg-bc">${[['pbf',A_('نسبة الدهون','Body fat'),'٪'],['smm',A_('كتلة العضل','Muscle mass'),t('kgU')],['vf',A_('الدهون الحشوية','Visceral fat'),''],['bmr','BMR',A_('سعرة','kcal')]].filter(([k])=>cl[k]).map(([k,l,u])=>{const f=cp.find(x=>x[k]),d=cl[k]-f[k];return `<div class="stat"><span class="eyebrow">${l}</span><span class="num">${fmt(cl[k])}<small class="muted"> ${u}</small></span>${f!==cl&&d?`<span class="small num ${k==='smm'?(d>0?'up':'dn'):(d<0?'up':'dn')}" dir="ltr">${d>0?'+':''}${fmt(wgR1(d))}</span>`:''}</div>`}).join('')}</div><p class="muted small" style="margin:4px 0 0">${A_('آخر فحص','Last scan')}: ${dStr(cl.t,{day:'numeric',month:'short'})}</p>`
+   :`<p class="muted small" style="margin:0">${A_('اختياري: إذا عندك فحص InBody أو ميزان يقيس الدهون، سجّل النتيجة عشان يصير الوزن المقترح والمراجعة الشهرية أدق.','Optional: add an InBody or smart-scale result to make the suggested weight and the monthly review more accurate.')}</p>`}
+  </section>`}
+let wgD=null;/* draft while editing */
+function wgDraft(){const g=WG(),o=nu(),cl=wgComp().slice(-1)[0];
+  return g?Object.assign({},g,{w:String(wgAvgW()||g.w0),age:o.age,h:o.h,sex:g.sex||o.sex,bf:cl&&cl.pbf?String(cl.pbf):''}):{sex:o.sex||'m',age:o.age||'',h:o.h||'',w:String(curBW()||o.w||''),bf:cl&&cl.pbf?String(cl.pbf):'',target:'',pace:1,nutri:true}}
+function wgEval(d){const w=+d.w,tg=+d.target;if(!(w>25&&w<350&&tg>25&&tg<350)||Math.abs(tg-w)<0.5)return null;
+  const g={dir:tg>w?'gain':'loss',sex:d.sex,pace:+d.pace,target:tg,w0:w,adj:0},months=wgBuild(g,w,wgMK(Date.now()));
+  const o=Object.assign({},nu(),{sex:d.sex,age:d.age,h:d.h,w:String(w)}),h=+o.h,a=+o.age;let kcal=null,P=null;
+  if(h>0&&a>0){const bmr=10*w+6.25*h-5*a+(o.sex==='f'?-161:5),tdee=bmr*[1.375,1.55,1.725][(+o.act||2)-1];kcal=wgKcal(g,tdee,w);P=wgProt(g,w)}
+  const warn=[];const sug=wgSuggest({h:d.h,w,sex:d.sex,bf:d.bf});
+  if(sug&&(tg<sug.lo-0.5))warn.push(A_('هدفك أقل من الوزن الصحي لطولك. ننصحك تستشير مختص.','Your goal is below the healthy range for your height. Please check with a professional.'));
+  if(sug&&tg>sug.hi+8&&g.dir==='gain')warn.push(A_('هدفك أعلى بكثير من الوزن الصحي لطولك.','Your goal is well above the healthy range for your height.'));
+  return {g,months,kcal,P,warn}}
+function wgScale(s,w,tg){const lo=Math.min(s.lo-6,w,tg||w)-2,hi=Math.max(s.hi+18,w,tg||w)+2,P=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)),ob=s.hi*30/24.9;
+  return `<div class="wg-scale"><i class="z1" style="width:${P(s.lo)}%"></i><i class="z2" style="width:${P(s.hi)-P(s.lo)}%"></i><i class="z3" style="width:${P(ob)-P(s.hi)}%"></i><i class="z4" style="width:${100-P(ob)}%"></i>
+  <span class="mk me" style="inset-inline-start:${P(w)}%"><em>${A_('أنت','You')} ${fmt(w)}</em></span>${tg?`<span class="mk tg" style="inset-inline-start:${P(tg)}%"><em>${A_('هدفك','Goal')} ${fmt(tg)}</em></span>`:''}</div>
+  <div class="wg-leg"><span style="width:${P(s.lo)}%">${A_('نحيف','Under')}</span><span style="width:${P(s.hi)-P(s.lo)}%">${A_('صحي','Healthy')}</span><span style="width:${P(ob)-P(s.hi)}%">${A_('زيادة','Over')}</span><span style="width:${100-P(ob)}%">${A_('سمنة','Obese')}</span></div>`}
+function wgSug(){const d=wgD,s=wgSuggest({h:d.h,w:d.w,sex:d.sex,bf:d.bf});
+  if(!s)return `<p class="muted small" style="margin:0">${A_('اكتب طولك ووزنك عشان نقترح لك الوزن المناسب.','Enter your height and weight to get a suggested weight.')}</p>`;
+  const tgt=s.first||s.s;
+  return `<div class="wg-card"><span class="eyebrow">${A_('الوزن الصحي لطولك','Healthy weight for your height')}</span><b class="wg-rng num">${wgFT(s.lo,s.hi)} <small>${t('kgU')}</small></b>${wgScale(s,+d.w||s.s,+d.target||0)}</div>
+  <div class="wg-sug"><div class="grow"><span class="eyebrow">${A_('نقترح لك','We suggest')}</span><b dir="ltr">${s.first?fmt(s.first):fmt(s.s)} ${t('kgU')}</b><span class="muted small">${s.first?A_(`هدف أول (نزول 10٪)، وبعده نكمل لـ ${fmt(s.s)}`,`A first goal (−10%), then on to ${fmt(s.s)}`):s.why==='lean'?A_('محسوب من وزنك بدون دهون، عشان ما تخسر عضل','Based on your lean mass, so you keep your muscle'):A_('وسط الوزن الصحي، ومناسب لواحد يتمرن','The middle of the healthy range, good for someone who trains')}</span></div><button class="pill-btn" data-act="wg-use" data-v="${tgt}">${A_('استخدم','Use')} ${fmt(tgt)}</button></div>
+  <p class="muted small" style="margin:0">${A_('مؤشر كتلة الجسم ما يفرّق بين العضل والدهون. إذا جسمك عضلي اكتب نسبة دهونك من الأعلى، أو قِس خصرك: الأفضل يكون أقل من نص طولك','BMI can’t tell muscle from fat. If you’re muscular, enter your body fat above, or check your waist: ideally under half your height')}${+d.h?` (${Math.round(+d.h/2)} ${A_('سم','cm')})`:''}.</p>`}
+function wgSum(){const d=wgD,r=wgEval(d);if(!r)return `<p class="muted small" style="margin:0">${A_('اكتب وزنك الحين والوزن اللي تبي توصله.','Enter your current weight and your goal weight.')}</p>`;
+  const g=r.g,last=r.months[r.months.length-1],first=r.months[0],md=first.to-first.from,n=r.months.length;
+  return `<div class="wg-dir">${g.dir==='gain'?'⬆️ '+A_(`هدفك زيادة ${fmt(wgR1(g.target-g.w0))} كجم`,`Goal: gain ${fmt(wgR1(g.target-g.w0))} kg`):'⬇️ '+A_(`هدفك نزول ${fmt(wgR1(g.w0-g.target))} كجم`,`Goal: lose ${fmt(wgR1(g.w0-g.target))} kg`)}</div>
+  <div class="eyebrow">${g.dir==='gain'?A_('كم تزيد بالشهر؟','How fast?'):A_('كم تنزل؟','How fast?')}</div>
+  <div class="wg-pace">${[0,1,2].map(i=>{const v=g.dir==='gain'?WG_PACE.gain[d.sex==='f'?'f':'m'][i]:WG_PACE.loss[i];return `<button data-act="wg-pace" data-v="${i}" aria-pressed="${+d.pace===i}"><b>${[A_('هادي','Easy'),A_('متوسط','Medium'),A_('سريع','Fast')][i]}</b><span class="num">${g.dir==='gain'?fmt(v)+' '+A_('كجم/شهر','kg/mo'):fmt(v)+'٪ '+A_('/أسبوع','/wk')}</span>${i===1?`<i>${A_('المقترح','Suggested')}</i>`:''}</button>`}).join('')}</div>
+  <p class="muted small" style="margin:0">${g.dir==='gain'?A_('المتوسط يبني عضل بأقل دهون. السريع يوصلك أسرع لكن الدهون تزيد معه.','Medium builds muscle with little fat. Fast gets there sooner but adds more fat.'):A_('النزول يكون أكبر في البداية ويقل مع الوقت، وهذا طبيعي. السريع صعب تلتزم فيه وممكن تخسر عضل.','Loss is bigger early on and slows over time. Fast is hard to stick to and can cost muscle.')}</p>
+  <div class="wg-plan"><span class="eyebrow">${A_('خطتك','Your plan')}</span><b dir="ltr">${md>0?'+':''}${fmt(wgR1(md))} ${A_('كجم هالشهر','kg this month')}</b><span class="muted small">${A_(`توصل ${fmt(g.target)} تقريبًا في ${wgMonthName(last.k)} · ${n} ${n>2&&n<11?'أشهر':'شهر'}`,`Reach ${fmt(g.target)} around ${wgMonthName(last.k)} · ${n} months`)}</span>
+  ${r.kcal?`<div class="wg-grid"><div><b class="num">${fmt(r.kcal)}</b><span>${A_('سعرة باليوم','kcal/day')}</span></div><div><b class="num">${r.P} ${t('g')}</b><span>${t('nuP')}</span></div><div><b class="num">${goal()}</b><span>${A_('تمارين/أسبوع','workouts/wk')}</span></div></div>`:`<p class="muted small" style="margin:0">${A_('اكتب عمرك وطولك عشان نحسب سعراتك.','Enter your age and height to calculate your calories.')}</p>`}</div>
+  ${r.warn.map(w=>`<p class="wg-warn">⚠️ ${w}</p>`).join('')}`}
+function wgSheet(){wgD=wgDraft();const d=wgD,ch=(k,v,l)=>`<button data-act="wg-set" data-k="${k}" data-v="${v}" aria-pressed="${String(d[k])===String(v)}">${l}</button>`;
+  openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sheet-close" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${A_('هدف الوزن','Weight goal')}</h2></div></div>
+  <div class="tools wg-form">
+  <div class="eyebrow">${t('nuSex')}</div><div class="chips" id="wg-sex">${ch('sex','m',t('nuM'))}${ch('sex','f',t('nuW'))}</div>
+  <div class="two"><div><label class="eyebrow" for="wg-age">${t('nuAge')}</label><input class="field" id="wg-age" inputmode="numeric" value="${esc(d.age)}" placeholder="28"></div><div><label class="eyebrow" for="wg-h">${t('nuH')}</label><input class="field" id="wg-h" inputmode="numeric" value="${esc(d.h)}" placeholder="175"></div></div>
+  <div class="two"><div><label class="eyebrow" for="wg-w">${A_('وزنك الحين (كجم)','Current weight (kg)')}</label><input class="field" id="wg-w" inputmode="decimal" value="${esc(d.w)}" placeholder="80"></div><div><label class="eyebrow" for="wg-bf">${A_('نسبة الدهون ٪ (اختياري)','Body fat % (optional)')}</label><input class="field" id="wg-bf" inputmode="decimal" value="${esc(d.bf)}" placeholder="—"></div></div>
+  <div id="wg-sug">${wgSug()}</div>
+  <label class="eyebrow" for="wg-t">${A_('الوزن اللي تبي توصله (كجم)','Goal weight (kg)')}</label><input class="field" id="wg-t" inputmode="decimal" value="${esc(d.target)}" placeholder="${A_('مثلاً 75','e.g. 75')}">
+  <div id="wg-sum">${wgSum()}</div>
+  <label class="tgl"><input type="checkbox" id="wg-nutri" ${d.nutri!==false?'checked':''}> ${A_('عدّل سعراتي وبروتيني في تبويب الأكل حسب الخطة','Adjust my calories and protein in the Food tab to the plan')}</label>
+  <p class="muted small" style="margin:0">${A_('أرقام تقديرية عامة، مو بديل عن أخصائي. الخطة تراجع نفسها كل شهر حسب وزنك الفعلي.','General estimates, not a substitute for a professional. The plan reviews itself every month against your real weight.')}</p>
+  <button class="btn primary" data-act="wg-save" style="width:100%">${WG()?A_('حفظ','Save'):A_('ابدأ الخطة','Start the plan')}</button>
+  ${WG()?`<button class="btn danger-ghost" data-act="wg-del" style="width:100%">${A_('حذف الهدف','Remove goal')}</button>`:''}</div>`)}
+function wgRefresh(){const a=$('#wg-sug'),b=$('#wg-sum');if(a)a.innerHTML=wgSug();if(b)b.innerHTML=wgSum()}
+function wgPlanSheet(){const g=WG();if(!g)return;const mk=wgMK(Date.now()),cw=wgAvgW();
+  openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sheet-close" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${A_('خطتك شهر بشهر','Month by month')}</h2><div class="muted small">${wgFT(g.w0,g.target)}</div></div></div>
+  <div class="list wg-months">${g.months.map(m=>{const cur=m.k===mk,past=m.k<mk,d=m.to-m.from;return `<div class="item ${cur?'cur':''}"><span class="mdot ${past?'done':cur?'now':''}"></span><div class="grow"><div class="t">${wgMonthName(m.k)} <span class="muted small num">${wgFT(m.from,m.to)}</span></div>${m.act!=null?`<div class="small muted">${A_('فعليًا','Actual')} <bdi dir="ltr">${fmt(m.act)}</bdi></div>`:''}${cur?`<div class="small" style="color:var(--plate);font-weight:700">${A_('الشهر الحالي','This month')}${cw?` · ${A_('متوسطك','avg')} <bdi dir="ltr">${fmt(wgR1(cw))}</bdi>`:''}</div>`:''}</div><b class="num" dir="ltr">${d>0?'+':''}${fmt(wgR1(d))}</b></div>`}).join('')}</div>
+  <p class="muted small">${g.dir==='loss'?A_('النزول يقل شوي كل شهر لأن جسمك يحرق أقل كل ما خف وزنك. الخطة تحسب حسابه.','Loss slows a little each month as your body burns less at a lower weight. The plan accounts for it.'):A_('كل شهر نراجع وزنك الفعلي ونعدّل الخطة.','Each month we check your real weight and adjust the plan.')}</p>`)}
+/* monthly review: runs once when a new month starts */
+function wgReviewCheck(){const g=WG();if(!g)return;const mk=wgMK(Date.now());if(!g.lastMK){g.lastMK=mk;saveProfile();return}if(g.lastMK>=mk)return;
+  const prev=g.months.find(m=>m.k===g.lastMK)||g.months[0],act=wgR1(wgAvgW(wgMonthStart(mk))||prev.from),need=prev.to-prev.from,done=act-prev.from;
+  const ratio=need?done/need:1;let adj=0,note;
+  if(g.dir==='loss'){if(ratio<0.75){adj=-150;note=A_('أبطأ من الخطة، وهذا طبيعي. نعدّل: ننقص 150 سعرة ونزيد الكارديو.','Slower than planned, which is normal. Adjusting: −150 kcal and a bit more cardio.')}else if(ratio>1.4){adj=150;note=A_('نزلت أسرع من اللازم. نزيد 150 سعرة عشان ما تخسر عضل.','Faster than needed. Adding 150 kcal so you keep your muscle.')}else note=A_('ممتاز، أنت على الخطة. كمّل على نفس الأرقام.','Great, you’re on plan. Keep the same numbers.')}
+  else{if(ratio<0.75){adj=150;note=A_('زيادتك أبطأ من الخطة. نزيد 150 سعرة.','Gaining slower than planned. Adding 150 kcal.')}else if(ratio>1.5){adj=-150;note=A_('زدت أسرع من اللازم، وغالبًا جزء منه دهون. ننقص 150 سعرة.','Gaining faster than needed, likely some fat. Removing 150 kcal.')}else note=A_('ممتاز، زيادتك على الخطة.','Great, your gain is on plan.')}
+  g.adj=Math.max(-450,Math.min(450,(g.adj||0)+adj));prev.act=act;
+  const keep=g.months.filter(m=>m.k<mk);g.months=keep.concat(wgBuild(g,act,mk));g.lastMK=mk;saveProfile();
+  const nm=g.months.find(m=>m.k===mk),cp=wgComp(),c1=cp.filter(x=>x.t<wgMonthStart(mk)).slice(-1)[0],c0=cp.filter(x=>x.t<wgMonthStart(prev.k)).slice(-1)[0]||cp[0];
+  let comp='';if(c1&&c0&&c1!==c0&&c1.pbf&&c0.pbf&&c1.w&&c0.w){const fat=c1.w*c1.pbf/100-c0.w*c0.pbf/100;comp=`<p class="small" style="margin:0">${A_('الدهون','Fat')} <bdi dir="ltr">${fat>0?'+':''}${fmt(wgR1(fat))}</bdi> ${t('kgU')}${c1.smm&&c0.smm?` · ${A_('العضل','Muscle')} <bdi dir="ltr">${c1.smm-c0.smm>0?'+':''}${fmt(wgR1(c1.smm-c0.smm))}</bdi> ${t('kgU')}`:''}</p>`}
+  const sg=v=>(v>0?'+':'')+fmt(wgR1(v));
+  openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sheet-close" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${A_(`انتهى شهر ${wgMonthName(prev.k)}`,`${wgMonthName(prev.k)} is done`)}</h2></div></div>
+  <div class="tools"><div class="stats"><div class="stat"><span class="eyebrow">${A_('المطلوب','Target')}</span><span class="num" dir="ltr">${sg(need)}</span></div><div class="stat"><span class="eyebrow">${A_('الفعلي','Actual')}</span><span class="num" dir="ltr">${sg(done)}</span></div><div class="stat"><span class="eyebrow">${A_('الحين','Now')}</span><span class="num">${fmt(wgR1(wgAvgW()||act))}</span></div></div>
+  ${comp}<p style="margin:0;font-weight:600">${note}</p>
+  ${nm?`<div class="wg-plan"><span class="eyebrow">${A_(`هدف ${wgMonthName(mk)}`,`${wgMonthName(mk)} target`)}</span><b dir="ltr">${sg(nm.to-nm.from)} ${t('kgU')}</b><span class="muted small">${wgFT(nm.from,nm.to)}</span></div>`:''}
+  <button class="btn primary" data-act="sheet-close" style="width:100%">${A_('يلا نبدأ 💪','Let’s go 💪')}</button></div>`)}
+function wgCompSheet(){const cl=wgComp().slice(-1)[0]||{};
+  const f=(id,l,u,v)=>`<label><span class="eyebrow">${l}</span><div class="fu"><input class="field" id="wgc-${id}" inputmode="decimal" value="${v!=null?esc(String(v)):''}" placeholder="—"><i>${u}</i></div></label>`;
+  openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sheet-close" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${A_('نتيجة InBody','InBody result')}</h2></div></div>
+  <div class="tools"><p class="muted small" style="margin:0">${A_('اكتب الأرقام من ورقة الفحص. كلها اختيارية.','Enter the numbers from your scan. All optional.')}</p>
+  <div class="wg-ib">${f('w',A_('الوزن','Weight'),t('kgU'),curBW()||'')}${f('pbf',A_('نسبة الدهون PBF','Body fat PBF'),'٪','')}${f('smm',A_('كتلة العضل SMM','Muscle SMM'),t('kgU'),'')}${f('vf',A_('الدهون الحشوية','Visceral fat'),A_('مستوى','level'),'')}${f('bmr','BMR',A_('سعرة','kcal'),'')}${f('water',A_('ماء الجسم','Body water'),A_('لتر','L'),'')}</div>
+  <button class="btn primary" data-act="wg-comp-save" style="width:100%">${t('saveBtn')}</button>
+  ${cl.t?`<p class="muted small" style="margin:0">${A_('آخر فحص','Last scan')}: ${dStr(cl.t,{day:'numeric',month:'short',year:'numeric'})}</p>`:''}</div>`)}
+SH.addEventListener('input',e=>{const el=e.target,k={'wg-age':'age','wg-h':'h','wg-w':'w','wg-bf':'bf','wg-t':'target'}[el.id];if(!k||!wgD)return;const v=normDigits(el.value);if(v!==el.value)el.value=v;wgD[k]=v;wgRefresh()});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const A=b.dataset.act;if(!A.startsWith('wg-'))return;
+  if(A==='wg-open')wgSheet();
+  else if(A==='wg-plan')wgPlanSheet();
+  else if(A==='wg-comp')wgCompSheet();
+  else if(A==='wg-set'){wgD[b.dataset.k]=b.dataset.v;$('#wg-sex').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v));wgRefresh()}
+  else if(A==='wg-pace'){wgD.pace=+b.dataset.v;wgRefresh()}
+  else if(A==='wg-use'){wgD.target=b.dataset.v;const i=$('#wg-t');if(i)i.value=b.dataset.v;wgRefresh()}
+  else if(A==='wg-tick'){const g=WG(),wk=String(weekStart(Date.now()));g.ticks=g.ticks||{};const k=Object.keys(g.ticks).sort();while(k.length>8)delete g.ticks[k.shift()];g.ticks[wk]=g.ticks[wk]||{};g.ticks[wk][b.dataset.v]=!g.ticks[wk][b.dataset.v];saveProfile();render(true)}
+  else if(A==='wg-save'){const d=wgD,r=wgEval(d);if(!r){toast(A_('اكتب وزنك والهدف','Enter your weight and goal'));return}
+    const old=WG(),g=Object.assign({},r.g,{months:r.months,nutri:$('#wg-nutri').checked,t0:old&&old.dir===r.g.dir?old.t0:Date.now(),lastMK:wgMK(Date.now()),ticks:old&&old.ticks||{},adj:old&&old.dir===r.g.dir?old.adj||0:0});
+    if(old&&old.dir===r.g.dir&&+old.w0)g.w0=old.w0;
+    S.profile.wgoal=g;S.profile.nutri=Object.assign(nu(),{sex:d.sex,age:d.age,h:d.h,w:d.w});
+    const w=+d.w;if(w>25&&Math.abs(w-curBW())>0.05){const d0=new Date();d0.setHours(0,0,0,0);S.profile.bw=(S.profile.bw||[]).filter(x=>x.t<d0.getTime()).concat({t:Date.now(),v:w})}
+    if(d.bf&&+d.bf>3){const c=S.profile.comp||[],last=c.slice(-1)[0];if(!last||+last.pbf!==+d.bf)S.profile.comp=c.concat({t:Date.now(),w,pbf:+d.bf})}
+    saveProfile();SH.hidden=true;render(true);toast(A_('انحفظت خطتك 💪','Plan saved 💪'))}
+  else if(A==='wg-del'){ask(A_('تحذف هدف الوزن وخطته؟','Remove your weight goal and plan?'),A_('حذف','Remove'),true).then(ok=>{if(!ok)return;delete S.profile.wgoal;saveProfile();SH.hidden=true;render(true)})}
+  else if(A==='wg-comp-save'){const g=id=>{const v=parseFloat(normDigits(($('#wgc-'+id)||{}).value||''));return v>0?v:undefined};
+    const e={t:Date.now(),w:g('w'),pbf:g('pbf'),smm:g('smm'),vf:g('vf'),bmr:g('bmr'),water:g('water')};Object.keys(e).forEach(k=>e[k]===undefined&&delete e[k]);
+    if(Object.keys(e).length<2){toast(A_('اكتب رقم واحد على الأقل','Enter at least one number'));return}
+    S.profile.comp=(S.profile.comp||[]).concat(e).slice(-60);if(e.w){S.profile.bw=(S.profile.bw||[]).concat({t:Date.now(),v:e.w})}saveProfile();SH.hidden=true;render(true);toast(t('bwSaved'))}
+});
+setTimeout(()=>{try{wgReviewCheck()}catch(e){}},1500);
+
+window.WGget=WG;window.WG_READY=1;
 </script>
 
 </body>
