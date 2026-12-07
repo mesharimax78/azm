@@ -19,6 +19,7 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     CAPPluginMethod(name: "healthAuth", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthSaveWorkout", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthSaveWeight", returnType: CAPPluginReturnPromise),
+    CAPPluginMethod(name: "healthReadBody", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "widgetSet", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
@@ -73,7 +74,11 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     var share: Set<HKSampleType> = [HKObjectType.workoutType()]
     if let e = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned) { share.insert(e) }
     if let m = HKQuantityType.quantityType(forIdentifier: .bodyMass) { share.insert(m) }
-    hk.requestAuthorization(toShare: share, read: nil) { ok, err in
+    var read: Set<HKObjectType> = []
+    for id in [HKQuantityTypeIdentifier.bodyMass, .bodyFatPercentage, .leanBodyMass, .bodyMassIndex] {
+      if let q = HKQuantityType.quantityType(forIdentifier: id) { read.insert(q) }
+    }
+    hk.requestAuthorization(toShare: share, read: read) { ok, err in
       call.resolve(["ok": ok, "err": err?.localizedDescription ?? ""])
     }
   }
@@ -104,6 +109,37 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     let d = Date(timeIntervalSince1970: (call.getDouble("date") ?? Date().timeIntervalSince1970 * 1000) / 1000)
     let s = HKQuantitySample(type: t, quantity: HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: kg), start: d, end: d)
     hk.save(s) { ok, err in call.resolve(["ok": ok, "err": err?.localizedDescription ?? ""]) }
+  }
+
+  // Body measurements written by other apps (smart scales via Apple Health). since = ms epoch.
+  @objc func healthReadBody(_ call: CAPPluginCall) {
+    guard HKHealthStore.isHealthDataAvailable() else { call.resolve(["ok": false]); return }
+    let since = Date(timeIntervalSince1970: (call.getDouble("since") ?? 0) / 1000)
+    let me = Bundle.main.bundleIdentifier ?? ""
+    let kinds: [(String, HKQuantityTypeIdentifier, HKUnit, Double)] = [
+      ("w", .bodyMass, .gramUnit(with: .kilo), 1),
+      ("pbf", .bodyFatPercentage, .percent(), 100),
+      ("lbm", .leanBodyMass, .gramUnit(with: .kilo), 1),
+      ("bmi", .bodyMassIndex, .count(), 1)
+    ]
+    let g = DispatchGroup(); let lock = NSLock(); var out: [String: Any] = ["ok": true]
+    for (key, id, unit, mul) in kinds {
+      guard let t = HKQuantityType.quantityType(forIdentifier: id) else { continue }
+      g.enter()
+      let pred = HKQuery.predicateForSamples(withStart: since.addingTimeInterval(1), end: Date(), options: .strictStartDate)
+      let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
+      let q = HKSampleQuery(sampleType: t, predicate: pred, limit: 120, sortDescriptors: [sort]) { _, res, _ in
+        var arr: [[String: Any]] = []
+        for case let x as HKQuantitySample in res ?? [] {
+          let src = x.sourceRevision.source
+          if src.bundleIdentifier == me { continue }
+          arr.append(["t": x.startDate.timeIntervalSince1970 * 1000, "v": x.quantity.doubleValue(for: unit) * mul, "src": src.name])
+        }
+        lock.lock(); out[key] = arr; lock.unlock(); g.leave()
+      }
+      hk.execute(q)
+    }
+    g.notify(queue: .main) { call.resolve(out) }
   }
 
   // MARK: Barcode
