@@ -32,7 +32,7 @@ jobs:
           gid=[d['id'] for d in g(f'/v1/betaGroups?filter[app]={a}&limit=20')['data'] if d['attributes']['name']=='Public'][0]
           w('PATCH',f'/v1/betaGroups/{gid}',{'data':{'type':'betaGroups','id':gid,'attributes':{'publicLinkEnabled':True,'publicLinkLimitEnabled':False}}})
           for _ in range(60):
-              bl=g(f'/v1/builds?filter[app]={a}&filter[version]=154&fields[builds]=version,processingState,usesNonExemptEncryption,expired')
+              bl=g(f'/v1/builds?filter[app]={a}&filter[version]=156&fields[builds]=version,processingState,usesNonExemptEncryption,expired')
               if bl.get('data') and bl['data'][0]['attributes']['processingState']=='VALID': break
               print('waiting',bl.get('data') and bl['data'][0]['attributes']['processingState']);time.sleep(30)
           b=bl['data'][0];bid=b['id'];print('BUILD',b['attributes'])
