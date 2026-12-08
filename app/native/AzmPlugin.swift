@@ -1,5 +1,6 @@
 import Foundation
 import Capacitor
+import Vision
 import HealthKit
 import AVFoundation
 import WidgetKit
@@ -20,6 +21,7 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     CAPPluginMethod(name: "healthSaveWorkout", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthSaveWeight", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "healthReadBody", returnType: CAPPluginReturnPromise),
+    CAPPluginMethod(name: "ocrImage", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "widgetSet", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
@@ -140,6 +142,26 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
       hk.execute(q)
     }
     g.notify(queue: .main) { call.resolve(out) }
+  }
+
+  // On-device text recognition for an InBody sheet photo (nothing leaves the phone)
+  @objc func ocrImage(_ call: CAPPluginCall) {
+    guard let b64 = call.getString("b64"), let data = Data(base64Encoded: b64), let img = UIImage(data: data), let cg = img.cgImage else { call.resolve(["ok": false]); return }
+    let req = VNRecognizeTextRequest { r, _ in
+      let obs = (r.results as? [VNRecognizedTextObservation]) ?? []
+      var lines: [[String: Any]] = []
+      for o in obs {
+        guard let c = o.topCandidates(1).first else { continue }
+        let b = o.boundingBox
+        lines.append(["t": c.string, "x": Double(b.minX), "y": Double(b.minY), "w": Double(b.width), "h": Double(b.height)])
+      }
+      call.resolve(["ok": true, "lines": lines])
+    }
+    req.recognitionLevel = .accurate
+    req.usesLanguageCorrection = false
+    DispatchQueue.global(qos: .userInitiated).async {
+      do { try VNImageRequestHandler(cgImage: cg, options: [:]).perform([req]) } catch { call.resolve(["ok": false]) }
+    }
   }
 
   // MARK: Barcode
