@@ -2572,9 +2572,9 @@ function kcalHero(){
 const wtrK=()=>(S.profile.water||{})[todayK()]||0;
 function waterCard(){
   const tg=S.profile.nutri?macros(nu()):null,goal=Math.max(4,Math.round((tg&&tg.water||2)*4)),n=wtrK();
-  return `<section class="card wtr"><div class="wtr-ic">${I.drop}</div><div class="grow"><div class="wtr-h"><b>${A_('الموية','Water')}</b><span class="muted small num">${A_(n+' من '+goal+' أكواب',n+' / '+goal+' cups')}</span></div>
-  <div class="kc-bar wb"><i style="width:${Math.min(100,n/goal*100)}%"></i></div></div>
-  ${n?`<button class="pill-btn soft" data-act="water" data-v="-1" aria-label="${A_('شيل كوب','Remove a cup')}">−</button>`:''}<button class="pill-btn" data-act="water" data-v="1">+ ${A_('كوب','Cup')}</button></section>`;
+  return `<section class="card wtr"><div class="wtr-ic">${I.drop}</div><div class="grow"><div class="wtr-h"><b>${A_('الموية','Water')}</b><span class="small num" style="white-space:nowrap"><b>${String(+(n*0.25).toFixed(2))}</b> / ${String(+(goal*0.25).toFixed(2))} ${A_('لتر','L')}</span></div>
+  <div class="kc-bar wb"><i style="width:${Math.min(100,n/goal*100)}%"></i></div><div class="muted small num" style="margin-top:4px;white-space:nowrap">${A_(`${n} من ${goal} أكواب (250 مل)`,`${n} / ${goal} cups (250 ml)`)}</div></div>
+  ${n?`<button class="pill-btn soft" data-act="water" data-v="-1" aria-label="${A_('شيل كوب','Remove a cup')}">−</button>`:''}<button class="pill-btn" data-act="water" data-v="1" aria-label="${A_('كوب 250 مل','Cup 250 ml')}">+ ${A_('كوب','Cup')}</button></section>`;
 }
 function mealCards(){
   const ms=meals(),it=fdLog(),nm=nextMeal(),ids=new Set(ms.map(m=>m.id));
