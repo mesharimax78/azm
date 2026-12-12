@@ -1,4 +1,4 @@
-name: ASC add build to Public
+name: ASC App Store survey
 on:
   push:
     branches: [asc-status]
@@ -28,25 +28,23 @@ jobs:
               try:
                   with urllib.request.urlopen(r) as f: print(m,p,'->',f.status); return f.read()
               except urllib.error.HTTPError as e: print(m,p,'ERR',e.code,e.read().decode()[:500])
-          a=g('/v1/apps?filter[bundleId]=com.mesharimax78.azm')['data'][0]['id']
-          gid=[d['id'] for d in g(f'/v1/betaGroups?filter[app]={a}&limit=20')['data'] if d['attributes']['name']=='Public'][0]
-          w('PATCH',f'/v1/betaGroups/{gid}',{'data':{'type':'betaGroups','id':gid,'attributes':{'publicLinkEnabled':True,'publicLinkLimitEnabled':False}}})
-          for _ in range(60):
-              bl=g(f'/v1/builds?filter[app]={a}&filter[version]=156&fields[builds]=version,processingState,usesNonExemptEncryption,expired')
-              if bl.get('data') and bl['data'][0]['attributes']['processingState']=='VALID': break
-              print('waiting',bl.get('data') and bl['data'][0]['attributes']['processingState']);time.sleep(30)
-          b=bl['data'][0];bid=b['id'];print('BUILD',b['attributes'])
-          if b['attributes'].get('usesNonExemptEncryption') is None:
-              w('PATCH',f'/v1/builds/{bid}',{'data':{'type':'builds','id':bid,'attributes':{'usesNonExemptEncryption':False}}})
-          loc=g(f'/v1/builds/{bid}/betaBuildLocalizations')
-          if not loc.get('data'):
-              w('POST','/v1/betaBuildLocalizations',{'data':{'type':'betaBuildLocalizations','attributes':{'locale':'en-US','whatToTest':'Weight goal plan in Progress > Body, dead hang, new hammer curl.'},'relationships':{'build':{'data':{'type':'builds','id':bid}}}}})
-          w('POST',f'/v1/betaGroups/{gid}/relationships/builds',{'data':[{'type':'builds','id':bid}]})
-          w('POST','/v1/betaAppReviewSubmissions',{'data':{'type':'betaAppReviewSubmissions','relationships':{'build':{'data':{'type':'builds','id':bid}}}}})
-          time.sleep(5)
-          at=g(f'/v1/betaGroups/{gid}')['data']['attributes']
-          print('GROUP publicLinkEnabled',at.get('publicLinkEnabled'),'LINK',at.get('publicLink'))
-          print('REVIEW',(g(f'/v1/builds/{bid}/betaAppReviewSubmission').get('data') or {}).get('attributes'))
-          print('PUBLIC GROUP BUILDS',[d['attributes']['version'] for d in g(f'/v1/betaGroups/{gid}/builds?fields[builds]=version').get('data',[])])
+          a=g('/v1/apps?filter[bundleId]=com.mesharimax78.azm')['data'][0];aid=a['id'];print('APP',a['attributes'])
+          vs=g(f'/v1/apps/{aid}/appStoreVersions?limit=10')
+          for v in vs.get('data',[]):
+              print('VERSION',v['id'],v['attributes'])
+              print('  BUILD',(g(f"/v1/appStoreVersions/{v['id']}/build").get('data') or {}).get('attributes',{}).get('version'))
+              for l in g(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations").get('data',[]):
+                  at=l['attributes'];print('  LOC',at['locale'],{k:(str(at.get(k))[:60]) for k in ('description','keywords','supportUrl','marketingUrl','promotionalText','whatsNew')})
+                  for ss in g(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets").get('data',[]):
+                      n=len(g(f"/v1/appScreenshotSets/{ss['id']}/appScreenshots").get('data',[]));print('    SHOTS',ss['attributes']['screenshotDisplayType'],n)
+              print('  REVIEWDETAIL',(g(f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail").get('data') or {}).get('attributes'))
+          for ai in g(f'/v1/apps/{aid}/appInfos').get('data',[]):
+              print('APPINFO',ai['id'],ai['attributes'])
+              for l in g(f"/v1/appInfos/{ai['id']}/appInfoLocalizations").get('data',[]): print('  INFOLOC',l['attributes'])
+              print('  CAT',(g(f"/v1/appInfos/{ai['id']}/primaryCategory").get('data') or {}).get('id'))
+              print('  AGE',(g(f"/v1/appInfos/{ai['id']}/ageRatingDeclaration").get('data') or {}).get('attributes'))
+          print('PRICE',g(f'/v1/apps/{aid}/appPriceSchedule').get('data',{}).get('id') if isinstance(g(f'/v1/apps/{aid}/appPriceSchedule').get('data'),dict) else g(f'/v1/apps/{aid}/appPriceSchedule'))
+          print('AVAIL',str(g(f'/v1/apps/{aid}/appAvailabilityV2'))[:300])
+          print('SUBMISSIONS',str(g(f'/v1/reviewSubmissions?filter[app]={aid}&limit=5'))[:800])
           PY
           python3 /tmp/s.py
