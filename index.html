@@ -1696,7 +1696,7 @@ async function natSync(){const LN=natP('LocalNotifications');if(!LN)return;
   try{if(typeof spNotifs==='function')want.push(...spNotifs())}catch(e){}
   const key=JSON.stringify(want);if(key===natSyncKey)return;
   try{let p=await LN.checkPermissions();if(want.length&&p.display!=='granted'&&p.display!=='denied')p=await LN.requestPermissions();
-    const pend=await LN.getPending();const old=(pend.notifications||[]).filter(n=>n.id>=1000&&n.id<3950).map(n=>({id:n.id}));if(old.length)await LN.cancel({notifications:old});
+    const pend=await LN.getPending();const old=(pend.notifications||[]).filter(n=>(n.id>=1000&&n.id<3950)||(n.id>=5000&&n.id<6000)).map(n=>({id:n.id}));if(old.length)await LN.cancel({notifications:old});
     if(want.length&&p.display==='granted')await LN.schedule({notifications:want});natSyncKey=key}catch(e){}}
 setTimeout(natSync,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)natSync()});
 /* no auto-zoom when tapping a text field (iOS) */
@@ -3416,6 +3416,7 @@ function spRender(){const d=spD,ar=lang()==='ar',DN=ar?['أ','ن','ث','ر','خ'
   <div class="sp-g2"><label><span class="eyebrow">${A_(`في العلبة (${spUL(d,5)})، اختياري`,`In the tub (${spUL(d,5)}), optional`)}</span><input class="field ${d._ocr&&d._ocr.includes('st')?'sp-ocr':''}" id="sp-st" inputmode="decimal" value="${spNumV(d.stock)}" placeholder="—"></label><label><span class="eyebrow">${A_('نبهني لما يبقى','Warn me at')}</span><input class="field" id="sp-wa" inputmode="decimal" value="${spNumV(d.warnAt??5)}"></label></div>
   ${dl!=null?`<p class="muted small" style="margin:0">${d._spc?A_(`من الملصق: ${fmt(d._spc)} حصة. `,`From the label: ${fmt(d._spc)} servings. `):''}${A_(`يكفيك تقريبًا ${dl} ${dl>=3&&dl<=10?'أيام':'يوم'}.`,`Lasts about ${dl} days.`)}</p>`:''}
   <label class="sp-tg"><span>🔔 ${A_('تذكير','Reminder')}</span><input type="checkbox" id="sp-rm" ${d.remind!==false?'checked':''}></label>
+  <label class="sp-tg"><span>🔁 ${A_('ذكّرني مرة ثانية إذا نسيت','Remind me again if I forget')}<br><span class="muted small">${A_('بعد 30 دقيقة، مرة وحدة، إذا ما علّمت «أخذته»','30 min later, once, if not ticked')}</span></span><input type="checkbox" id="sp-nag" ${d.nag!==false?'checked':''}></label>
   <button class="btn primary" data-act="sp-save" style="width:100%">${t('saveBtn')}</button>
   ${d._new?'':`<button class="btn danger-ghost" data-act="sp-del" style="width:100%">${A_('حذف المكمّل','Delete supplement')}</button>`}</div>`)}
 /* "1,210" -> 1210 ; "2,5" / "2٫5" -> 2.5 */
@@ -3427,7 +3428,7 @@ function spGrab(){const d=spD;if(!d)return;const v=id=>{const e=$('#'+id);return
   d.doses.forEach((x,j)=>{const n=spNum(v('sp-dn-'+j));if(n!=null&&n>0)x.n=Math.round(n*100)/100;const tm=v('sp-time-'+j);if(tm)x.time=tm});
   const tf=$('#sp-tf');if(tf)d.toFood=tf.checked;
   if($('#sp-st')){const st=spNum(v('sp-st'));d.stock=st!=null&&st>=0?Math.round(st*10)/10:null;const wa=spNum(v('sp-wa'));d.warnAt=wa!=null?Math.max(0,wa):5}
-  const rm=$('#sp-rm');if(rm)d.remind=rm.checked}
+  const rm=$('#sp-rm');if(rm)d.remind=rm.checked;const ng=$('#sp-nag');if(ng)d.nag=ng.checked}
 /* taking */
 function spFoodId(s){return 'sp_'+s.id}
 function spSyncFood(s){if(!s.mac)return;const u=spUs()[s.unit]||spUs().srv,f={id:spFoodId(s),ar:s.name,en:s.name,m:s.mac.map(x=>+x||0),u:100,un:[u[0]],ue:[u[1]]};
@@ -3453,15 +3454,21 @@ function spNotifs(){const out=[];spList().forEach((s,i)=>{if(s.remind===false||i
     if(!hm)return;const days=d.when==='pre'?spTrainDays().filter(x=>spDays(s).includes(x)):spDays(s);if(!days.length)return;
     const base={title:spNTitle(s,j),body:spNBody(s,j),actionTypeId:'AZM_SUPP',extra:{sp:s.id,j},sound:'azm.wav'},id0=3000+i*48+j*8;
     if(days.length===7)out.push(Object.assign({id:id0},base,{schedule:{on:{hour:hm[0],minute:hm[1]||0},repeats:true,allowWhileIdle:true}}));
-    else days.forEach(x=>out.push(Object.assign({id:id0+1+x},base,{schedule:{on:{weekday:x+1,hour:hm[0],minute:hm[1]||0},repeats:true,allowWhileIdle:true}})))})});
+    else days.forEach(x=>out.push(Object.assign({id:id0+1+x},base,{schedule:{on:{weekday:x+1,hour:hm[0],minute:hm[1]||0},repeats:true,allowWhileIdle:true}})));
+    if(s.nag!==false){const now=Date.now();for(let o=0;o<7;o++){const at=new Date();at.setDate(at.getDate()+o);at.setHours(hm[0],(hm[1]||0)+30,0,0);
+      if(at.getTime()<=now||!days.includes(new Date(at.getTime()-18e5).getDay()))continue;if(o===0&&spTaken(s,j))continue;
+      out.push({id:spNagId(i,j,o),title:spNTitle(s,j,A_(`${s.ic||'💊'} لسى ما أخذت ${s.name}؟`,`${s.ic||'💊'} Still need to take ${s.name}?`)),body:spNBody(s,j),actionTypeId:'AZM_SUPP',extra:{sp:s.id,j},sound:'azm.wav',schedule:{at,allowWhileIdle:true}})}}})});
   return out}
+/* one follow-up 30 min after a missed dose: one-shots for the next 7 days, ids 5000 + supp*48 + dose*8 + day offset */
+function spNagId(i,j,o){return 5000+i*48+j*8+o}
 function spLaterId(s,j){return 4000+spList().indexOf(s)*8+(+j||0)}
-async function spCancelLater(s,j){const LN=natP('LocalNotifications');if(!LN)return;try{await LN.cancel({notifications:[{id:spLaterId(s,j)}]})}catch(e){}}
-async function spLater(id,j,min,title){const LN=natP('LocalNotifications');if(!LN)return;const s=spList().find(x=>x.id===id);j=+j||0;if(!s||!s.doses[j])return;
-  try{await LN.schedule({notifications:[{id:spLaterId(s,j),title:title||spNTitle(s,j,A_(`${s.ic||'💊'} لا تنسى ${s.name}`,`${s.ic||'💊'} Don't forget ${s.name}`)),body:spNBody(s,j),actionTypeId:'AZM_SUPP',extra:{sp:s.id,j},schedule:{at:new Date(Date.now()+min*6e4),allowWhileIdle:true},sound:'azm.wav'}]})}catch(e){}}
+async function spCancelLater(s,j){const LN=natP('LocalNotifications');if(!LN)return;const i=spList().indexOf(s);try{await LN.cancel({notifications:[{id:spLaterId(s,j)},{id:spLaterId(s,j)+500},{id:spNagId(i,+j||0,0)}]})}catch(e){}}
+async function spLater(id,j,min,title,off){const LN=natP('LocalNotifications');if(!LN)return;const s=spList().find(x=>x.id===id);j=+j||0;if(!s||!s.doses[j])return;
+  try{await LN.schedule({notifications:[{id:spLaterId(s,j)+(off||0),title:title||spNTitle(s,j,A_(`${s.ic||'💊'} لا تنسى ${s.name}`,`${s.ic||'💊'} Don't forget ${s.name}`)),body:spNBody(s,j),actionTypeId:'AZM_SUPP',extra:{sp:s.id,j},schedule:{at:new Date(Date.now()+min*6e4),allowWhileIdle:true},sound:'azm.wav'}]})}catch(e){}}
 function suppAfterWorkout(){const R=spRows().filter(r=>r.d.when==='post'&&!spTaken(r.s,r.j));if(!R.length)return;const names=[...new Set(R.map(r=>r.s.name))];
   setTimeout(()=>toast(A_(`${R[0].s.ic||'💊'} خلّصت تمرينك، لا تنسى ${names.join(' و')}`,`Workout done — don't forget ${names.join(', ')}`)),3200);
-  R.forEach(r=>{if(r.s.remind!==false)spLater(r.s.id,r.j,15,spNTitle(r.s,r.j,A_(`${r.s.ic||'💊'} خلّصت تمرينك، لا تنسى ${r.s.name}`,`${r.s.ic||'💊'} Workout done — ${r.s.name}`)))})}
+  R.forEach(r=>{if(r.s.remind===false)return;spLater(r.s.id,r.j,15,spNTitle(r.s,r.j,A_(`${r.s.ic||'💊'} خلّصت تمرينك، لا تنسى ${r.s.name}`,`${r.s.ic||'💊'} Workout done — ${r.s.name}`)));
+    if(r.s.nag!==false)spLater(r.s.id,r.j,45,spNTitle(r.s,r.j,A_(`${r.s.ic||'💊'} لسى ما أخذت ${r.s.name}؟`,`${r.s.ic||'💊'} Still need to take ${r.s.name}?`)),500)})}
 (function(){const LN=natP('LocalNotifications');if(!LN||!LN.registerActionTypes)return;
   try{LN.registerActionTypes({types:[{id:'AZM_SUPP',actions:[{id:'take',title:lang()==='ar'?'✓ أخذته':'✓ Took it'},{id:'later',title:lang()==='ar'?'⏰ بعد ساعة':'⏰ In an hour'}]}]}).catch(()=>{})}catch(e){}
   try{LN.addListener('localNotificationActionPerformed',ev=>{const n=ev&&ev.notification,x=n&&n.extra,id=x&&x.sp;if(!id)return;const j=+x.j||0;if(ev.actionId==='take')spTake(id,j);else if(ev.actionId==='later')spLater(id,j,60)})}catch(e){}})();
