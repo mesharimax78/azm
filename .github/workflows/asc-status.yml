@@ -32,13 +32,13 @@ jobs:
           gid=[d['id'] for d in g(f'/v1/betaGroups?filter[app]={a}&limit=20')['data'] if d['attributes']['name']=='Public'][0]
           w('PATCH',f'/v1/betaGroups/{gid}',{'data':{'type':'betaGroups','id':gid,'attributes':{'publicLinkEnabled':True,'publicLinkLimitEnabled':False}}})
           for _ in range(60):
-              bl=g(f'/v1/builds?filter[app]={a}&filter[version]=160&fields[builds]=version,processingState,usesNonExemptEncryption,expired')
+              bl=g(f'/v1/builds?filter[app]={a}&filter[version]=163&fields[builds]=version,processingState,usesNonExemptEncryption,expired')
               if bl.get('data') and bl['data'][0]['attributes']['processingState']=='VALID': break
               print('waiting',bl.get('data') and bl['data'][0]['attributes']['processingState']);time.sleep(30)
           b=bl['data'][0];bid=b['id'];print('BUILD',b['attributes'])
           if b['attributes'].get('usesNonExemptEncryption') is None:
               w('PATCH',f'/v1/builds/{bid}',{'data':{'type':'builds','id':bid,'attributes':{'usesNonExemptEncryption':False}}})
-          WT={'en-US':'New: supplement reminders (Food tab > Supplements): creatine, protein, pills; tick "took it" from the home screen or the notification; stock warning; nutrition per serving from barcode or a photo of the label. Also: liters on the water card, smarter suggested weight from body fat.','ar-SA':'جديد: تذكير المكمّلات (الأكل ← المكمّلات): كرياتين وبروتين وحبوب، تعلّم «أخذته» من الرئيسية أو من التنبيه، تنبيه قبل ما تخلص العلبة، والقيم الغذائية من الباركود أو صورة الملصق. وكمان: الموية باللتر، والوزن المقترح صار يحسب نسبة الدهون صح.'}
+          WT={'en-US':'Supplements: values per scoop from the label (a 5-scoop serving is divided), several times a day each with its own time and amount, stock in scoops with days left, an optional second reminder if you forget, and a new Supplements widget for the home and lock screen with tick buttons.','ar-SA':'المكمّلات: القيم لكل سكوب من الملصق (الحصة 5 سكوبات تنقسم)، أكثر من مرة باليوم ولكل مرة وقتها وعدد سكوباتها، المخزون بالسكوب وكم يوم يكفيك، تذكير ثاني إذا نسيت (اختياري)، وويدجت جديد للمكمّلات في الشاشة الرئيسية وشاشة القفل تعلّم منه «أخذته».'}
           have={l['attributes']['locale']:l['id'] for l in g(f'/v1/builds/{bid}/betaBuildLocalizations').get('data',[])}
           for lc,txt in WT.items():
               if lc in have: w('PATCH',f'/v1/betaBuildLocalizations/{have[lc]}',{'data':{'type':'betaBuildLocalizations','id':have[lc],'attributes':{'whatToTest':txt}}})
