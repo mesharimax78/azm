@@ -1549,6 +1549,7 @@ function widgetPush(){const Z=natP('Azm');if(!Z||!Z.widgetSet)return;try{
   const r=planR(td),d={plan:r?L(r.name):null,done:wk.length,goal:goal(),days:[0,1,2,3,4,5,6].map(x=>dn.has(x)?2:planR(x)?1:0),today:td,ar:lang()==='ar'};
   if(S.profile.nutri){const tg=macros(nu()),sm=fdSum(fdLog());d.kGoal=Math.round(tg.kcal);d.kEaten=Math.round(sm[0]);d.kLeft=Math.max(0,d.kGoal-d.kEaten)}
   const nm=typeof nextMeal==='function'?nextMeal():null;if(nm&&nm.m){d.meal=nm.m.name||t('mealName');d.mealTime=nm.m.time?t12(nm.m.time):''}
+  try{if(typeof spWidget==='function')Object.assign(d,spWidget())}catch(e){}
   Z.widgetSet({json:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)widgetSoon()});
 /* ---------- share: camera + filters (all optional) ---------- */
@@ -2508,15 +2509,15 @@ function bcPick(f){fdSel=Object.assign(fdSel||{},{q:'',bc:null,k:f.id,mode:f.u?'
 function bcVariants(c){const v=[c];const z=c.replace(/^0+/,'');if(c.length===13&&c[0]==='0')v.push(c.slice(1));if(c.length===12)v.push('0'+c);if(z&&z!==c&&z.length>=8)v.push(z);if(z.length<13&&z.length>8)v.push(z.padStart(13,'0'));return [...new Set(v)]}
 async function bcTimed(u,ms){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms||8000);try{const r=await fetch(u,{signal:ac.signal});return await r.json()}finally{clearTimeout(t)}}
 async function bcLookup(code){let reached=false,best=null;
-  for(const c of bcVariants(code)){try{const j=await bcTimed('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(c)+'.json?fields=product_name,product_name_ar,product_name_en,generic_name,brands,nutriments,serving_quantity');reached=true;
+  for(const c of bcVariants(code)){try{const j=await bcTimed('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(c)+'.json?fields=product_name,product_name_ar,product_name_en,generic_name,brands,nutriments,serving_quantity,serving_size');reached=true;
     if(j&&j.status===1&&j.product){const p=j.product,n=p.nutriments||{};let kc=+n['energy-kcal_100g']||(+n['energy-kj_100g']?+n['energy-kj_100g']/4.184:0)||(+n['energy_100g']?+n['energy_100g']/4.184:0);
       const P=+n.proteins_100g||0,C=+n.carbohydrates_100g||0,F=+n.fat_100g||0;if(!(kc>0)&&(P||C||F))kc=P*4+C*4+F*9;
-      const r={name:p.product_name_ar||p.product_name||p.product_name_en||p.generic_name||'',nameEn:p.product_name_en||'',brand:p.brands?String(p.brands).split(',')[0].trim():'',kc,p:P,c:C,f:F,sq:p.serving_quantity};
+      const r={name:p.product_name_ar||p.product_name||p.product_name_en||p.generic_name||'',nameEn:p.product_name_en||'',brand:p.brands?String(p.brands).split(',')[0].trim():'',kc,p:P,c:C,f:F,sq:p.serving_quantity,ss:p.serving_size||''};
       if(kc>0)return r;best=best||r}}catch(e){}}
   try{const j=await bcTimed('https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&dataType=Branded&pageSize=3&query='+encodeURIComponent(code));reached=true;
     const fd=(j&&j.foods||[]).find(x=>x.gtinUpc&&bcVariants(code).some(v=>String(x.gtinUpc).replace(/^0+/,'')===v.replace(/^0+/,'')));
     if(fd){const g=num=>{const q=(fd.foodNutrients||[]).find(x=>String(x.nutrientNumber)===num);return q?+q.value:0};let kc=g('208')||(g('268')?g('268')/4.184:0);
-      const r={name:fd.description?fd.description.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()):'',nameEn:'',brand:fd.brandName||fd.brandOwner||'',kc,p:g('203'),c:g('205'),f:g('204'),sq:fd.servingSizeUnit&&/^g/i.test(fd.servingSizeUnit)?fd.servingSize:0};
+      const r={name:fd.description?fd.description.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()):'',nameEn:'',brand:fd.brandName||fd.brandOwner||'',kc,p:g('203'),c:g('205'),f:g('204'),sq:fd.servingSizeUnit&&/^g/i.test(fd.servingSizeUnit)?fd.servingSize:0,ss:fd.householdServingFullText||''};
       if(kc>0)return r;best=best||r}}catch(e){}
   return best||(reached?null:false)}
 async function bcScan(){const Z=natP('Azm');if(!Z)return;let r;try{r=await Z.scanBarcode()}catch(e){toast(A_('حدّث التطبيق عشان تستخدم الباركود','Update the app to use barcode scanning'));return}
@@ -3314,143 +3315,228 @@ function milesHtml(){const ms=goalMiles().filter(m=>m.k[0]==='w');if(!ms.length)
 .sp-tg input{width:22px;height:22px;accent-color:var(--plate)}
 .sp-ocr{border-color:var(--plate)!important;background:var(--plate-soft)!important}
 </style>`)})();
-var SP_PRE=[['creatine','⚡',['كرياتين','Creatine'],['5 جرام','5 g'],null],['whey','🥛',['بروتين','Protein'],['سكوب','1 scoop'],null],['gainer','🍚',['ماس قينر','Mass gainer'],['سكوبين','2 scoops'],null],
- ['mag','🌙',['مغنيسيوم','Magnesium'],['حبة','1 pill'],null],['vitd','☀️',['فيتامين D','Vitamin D'],['حبة','1 pill'],null],['omega','🐟',['أوميغا 3','Omega-3'],['حبة','1 pill'],null],
- ['multi','💊',['Animal Pak','Animal Pak'],['باكيت','1 pack'],null],['zma','🧬',['ZMA','ZMA'],['3 حبات','3 caps'],null],['pre','🔥',['بري وركاوت','Pre-workout'],['سكوب','1 scoop'],null]];
-function spList(){return S.profile.supps||(S.profile.supps=[])}
+(function(){document.head.insertAdjacentHTML('beforeend',`<style>
+.sp-ds{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.sp-dh{display:flex;align-items:center;gap:8px}.sp-dh b{font-size:14px;flex:1}
+.sp-stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none;background:var(--surface)}
+.sp-stp button{width:34px;height:34px;border:0;background:var(--surface2);font-weight:800;font-size:17px}
+.sp-stp input{width:46px;border:0;background:transparent;text-align:center;font-weight:700;font-size:15px;padding:0}
+.sp-stp span{font-size:12.5px;color:var(--muted);padding-inline-end:8px}
+.sp-dx{border:0;background:none;color:var(--muted);font-size:18px;width:30px;height:30px}
+.sp-dm{font-size:12px;color:var(--muted)}
+.sp-dadd{border:1.5px dashed var(--line);background:none;border-radius:14px;padding:9px;color:var(--plate);font-weight:700;font-size:14px;width:100%}
+.sp-sum{background:var(--plate-soft);border-radius:12px;padding:8px 12px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px}
+.sp-units{display:flex;flex-wrap:wrap;gap:6px}.sp-units button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:5px 11px;font-size:13px}
+.sp-units button[aria-pressed=true]{background:var(--plate);color:var(--plate-ink);border-color:var(--plate)}
+#sp-msg:not(:empty){background:var(--plate-soft);border-radius:10px;padding:7px 10px;color:var(--fg)}
+</style>`)})();
+/* units: key -> [ar, en singular, en plural, stepper step] */
+var SPU_=null;function spUs(){return SPU_||(SPU_={scoop:['سكوب','scoop','scoops',0.5],pill:['حبة','pill','pills',1],g:['جرام','g','g',1],pack:['باكيت','pack','packs',1],ml:['مل','ml','ml',5],srv:['حصة','serving','servings',1]})}
+var SP_PRE=[['creatine','⚡',['كرياتين','Creatine'],'g',5],['whey','🥛',['بروتين','Protein'],'scoop',1],['gainer','🍚',['ماس قينر','Mass gainer'],'scoop',2],
+ ['mag','🌙',['مغنيسيوم','Magnesium'],'pill',1],['vitd','☀️',['فيتامين D','Vitamin D'],'pill',1],['omega','🐟',['أوميغا 3','Omega-3'],'pill',1],
+ ['multi','💊',['Animal Pak','Animal Pak'],'pack',1],['zma','🧬',['ZMA','ZMA'],'pill',3],['pre','🔥',['بري وركاوت','Pre-workout'],'scoop',1]];
+function spUL(s,n){const u=spUs()[s.unit]||spUs().srv;if(lang()==='ar')return u[0];return n===1?u[1]:u[2]}
+function spUT(s,n){return `${fmt(n)} ${spUL(s,n)}`}
+/* old single-dose records -> unit + doses */
+function spNorm(s){if(Array.isArray(s.doses)&&s.doses.length)return s;let unit='srv',n=1;const t_=String(s.dose||''),dg=+(normDigits(t_).match(/\d+(?:\.\d+)?/)||[0])[0];
+  if(/سكوبين/.test(t_)){unit='scoop';n=2}else if(/سكوب|scoop/i.test(t_)){unit='scoop';n=dg||1}else if(/جرام|غرام|\bg\b|gram/i.test(t_)){unit='g';n=dg||1}else if(/حب|pill|cap|tab/i.test(t_)){unit='pill';n=dg||1}else if(/باكيت|pack/i.test(t_)){unit='pack';n=dg||1}
+  s.unit=unit;if(s.mac&&n>1&&unit!=='g')s.mac=s.mac.map(v=>Math.round((+v||0)/n*10)/10);else if(s.mac&&unit==='g'){unit='srv';s.unit='srv';n=1}
+  s.doses=[{when:s.when||'time',time:s.time||'08:00',pre:s.pre||30,n}];return s}
+function spList(){const L_=S.profile.supps||(S.profile.supps=[]);L_.forEach(spNorm);return L_}
 function spLog(){return S.profile.suppLog||(S.profile.suppLog={})}
 function spDayKey(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 function spTrainDays(){const out=[];if(typeof planOn==='function'&&planOn())for(let d=0;d<7;d++)if(planR(d))out.push(d);return out}
 function spDays(s){if(Array.isArray(s.days))return s.days;if(s.days==='train'){const t_=spTrainDays();return t_.length?t_:[0,1,2,3,4,5,6]}return [0,1,2,3,4,5,6]}
 function spDue(s,ts){return spDays(s).includes(new Date(ts||Date.now()).getDay())}
-function spTaken(s,k){return !!(spLog()[k||todayK()]||{})[s.id]}
-function spStreak(s){let n=0,d=new Date();if(!spTaken(s)){d.setDate(d.getDate()-1)}for(let i=0;i<400;i++){const k=spDayKey(d);if(spDue(s,d.getTime())){if(spTaken(s,k))n++;else break}d.setDate(d.getDate()-1)}return n}
-function spWhenTxt(s){const ar=lang()==='ar';if(s.when==='pre')return A_(`قبل التمرين بـ ${s.pre||30} د`,`${s.pre||30} min before training`);if(s.when==='post')return A_('بعد التمرين','After training');
-  const [h,m]=(s.time||'08:00').split(':').map(Number),hh=((h+11)%12)+1;return `${hh}:${String(m||0).padStart(2,'0')}${ar?(h<12?'ص':'م'):(h<12?' AM':' PM')}`}
+function spTaken(s,j,k){const o=spLog()[k||todayK()]||{};j=j||0;return !!(o[s.id+'#'+j]||(j===0&&o[s.id]))}
+function spAll(s,k){return s.doses.every((_,j)=>spTaken(s,j,k))}
+function spDayN(s){return s.doses.reduce((a,d)=>a+(+d.n||0),0)}
+function spDMac(s,j){return s.mac?s.mac.map(v=>(+v||0)*(+s.doses[j].n||0)):null}
+function spStreak(s){let n=0,d=new Date();if(!spAll(s)){d.setDate(d.getDate()-1)}for(let i=0;i<400;i++){const k=spDayKey(d);if(spDue(s,d.getTime())){if(spAll(s,k))n++;else break}d.setDate(d.getDate()-1)}return n}
+function spDaysLeft(s){if(s.stock==null)return null;const per=spDayN(s)*spDays(s).length/7;return per>0?Math.floor(s.stock/per):null}
+function spWhenTxt(d){const ar=lang()==='ar';if(d.when==='pre')return A_(`قبل التمرين بـ ${d.pre||30} د`,`${d.pre||30} min before training`);if(d.when==='post')return A_('بعد التمرين','After training');
+  const [h,m]=(d.time||'08:00').split(':').map(Number),hh=((h+11)%12)+1;return `${hh}:${String(m||0).padStart(2,'0')}${ar?(h<12?'ص':'م'):(h<12?' AM':' PM')}`}
+function spMin(d){const [ph,pm]=(S.profile.planTime||'18:00').split(':').map(Number),pt=ph*60+(pm||0);if(d.when==='pre')return pt-(d.pre||30);if(d.when==='post')return pt+75;const [h,m]=(d.time||'08:00').split(':').map(Number);return h*60+(m||0)}
 function spDaysTxt(s){if(s.days==='train')return A_('أيام التمرين','Training days');if(Array.isArray(s.days)&&s.days.length<7){const N=lang()==='ar'?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];return s.days.map(d=>N[d]).join(lang()==='ar'?' و':', ')}return A_('كل يوم','Every day')}
-function spMacHtml(s){if(!s.mac||!s.mac.some(v=>+v))return '';const [k,p,c,f]=s.mac;return `<div class="sp-macl"><span>${fmt(k)} ${A_('سعرة','kcal')}</span><span>${fmt(p)}${A_('ج بروتين','g protein')}</span><span>${fmt(c)}${A_('ج كارب','g carbs')}</span><span>${fmt(f)}${A_('ج دهون','g fat')}</span></div>`}
+function spMacTxt(m){return m?[`${fmt(Math.round(m[0]))} ${A_('سعرة','kcal')}`,+m[1]?`${fmt(Math.round(m[1]*10)/10)}${A_('ج بروتين','g protein')}`:''].filter(Boolean).join(' · '):''}
+function spMacHtml(s){if(!s.mac||!s.mac.some(v=>+v))return '';const [k,p,c,f]=s.mac;return `<div class="sp-macl"><span>${A_('لكل '+spUL(s,1),'per '+spUL(s,1))}</span><span>${fmt(k)} ${A_('سعرة','kcal')}</span><span>${fmt(p)}${A_('ج بروتين','g protein')}</span><span>${fmt(c)}${A_('ج كارب','g carbs')}</span><span>${fmt(f)}${A_('ج دهون','g fat')}</span></div>`}
+function spStockTxt(s){const dl=spDaysLeft(s);return A_(`باقي ${fmt(s.stock)} ${spUL(s,s.stock)}${dl!=null?` · يكفيك ${dl} ${dl>=3&&dl<=10?'أيام':'يوم'}`:''}`,`${fmt(s.stock)} ${spUL(s,s.stock)} left${dl!=null?` · about ${dl} days`:''}`)}
+/* today's rows: one per dose, in time order */
+function spRows(){const out=[];spList().filter(s=>spDue(s)).forEach(s=>s.doses.forEach((d,j)=>out.push({s,j,d})));return out.sort((a,b)=>spMin(a.d)-spMin(b.d))}
+function spRowName(s,j){return esc(s.name)+(s.doses.length>1?` · ${A_(`${j+1} من ${s.doses.length}`,`${j+1} of ${s.doses.length}`)}`:'')}
 /* home card */
-function suppHome(){const L_=spList().filter(s=>spDue(s));if(!L_.length)return '';const n=L_.filter(s=>spTaken(s)).length;
-  return `<section class="card" style="cursor:default"><div class="sec-head" style="margin-bottom:2px"><h3>${A_('مكمّلات اليوم','Supplements today')}</h3><button class="link" data-act="sp-open">${A_(`${n} من ${L_.length}`,`${n} of ${L_.length}`)}</button></div>
-  ${L_.map(s=>{const d=spTaken(s),sub=[esc(s.dose||''),s.mac&&+s.mac[1]?A_(`${fmt(s.mac[1])}ج بروتين`,`${fmt(s.mac[1])} g protein`):'',s.when==='post'&&!d?'':spWhenTxt(s)].filter(Boolean).join(' · ');
-    return `<div class="sp-row ${d?'done':''}"><span class="sp-ic">${s.ic||'💊'}</span><div class="grow"><b class="sp-n">${esc(s.name)}</b><div class="muted small">${sub}</div></div>${!d&&s.when==='post'&&!spWorkedToday()?`<span class="sp-pill">${A_('بعد التمرين','After training')}</span>`:''}<button class="sp-tick ${d?'on':''}" data-act="${d?'sp-untake':'sp-take'}" data-id="${s.id}" aria-label="${d?A_('شيل العلامة','Undo'):A_('أخذته','Took it')}">${d?'✓':''}</button></div>`}).join('')}</section>`}
+function suppHome(){const R=spRows();if(!R.length)return '';const n=R.filter(r=>spTaken(r.s,r.j)).length;
+  return `<section class="card" style="cursor:default"><div class="sec-head" style="margin-bottom:2px"><h3>${A_('مكمّلات اليوم','Supplements today')}</h3><button class="link" data-act="sp-open">${A_(`${n} من ${R.length}`,`${n} of ${R.length}`)}</button></div>
+  ${R.map(({s,j,d})=>{const dn=spTaken(s,j),sub=[spUT(s,d.n),spMacTxt(spDMac(s,j)).split(' · ')[0],d.when==='post'&&!dn?'':spWhenTxt(d)].filter(Boolean).join(' · ');
+    return `<div class="sp-row ${dn?'done':''}"><span class="sp-ic">${s.ic||'💊'}</span><div class="grow"><b class="sp-n">${spRowName(s,j)}</b><div class="muted small">${sub}</div></div>${!dn&&d.when==='post'&&!spWorkedToday()?`<span class="sp-pill">${A_('بعد التمرين','After training')}</span>`:''}<button class="sp-tick ${dn?'on':''}" data-act="${dn?'sp-untake':'sp-take'}" data-id="${s.id}" data-j="${j}" aria-label="${dn?A_('شيل العلامة','Undo'):A_('أخذته','Took it')}">${dn?'✓':''}</button></div>`}).join('')}</section>`}
 function spWorkedToday(){const k=todayK();return Object.values(S.workouts).some(w=>spDayKey(w.end)===k)}
 /* food tab entry */
 function suppFood(){const L_=spList();
   if(!L_.length)return `<section class="card" style="cursor:default"><div class="sec-head" style="margin-bottom:4px"><h3>💊 ${A_('المكمّلات','Supplements')}</h3></div><p class="muted small" style="margin:0 0 10px">${A_('تذكير للكرياتين والبروتين والحبوب، وتعلّم «أخذته»، وينبهك قبل ما تخلص العلبة. اختياري.','Reminders for creatine, protein and pills; tick "took it" and get warned before you run out. Optional.')}</p><button class="btn" data-act="sp-new" style="width:100%">+ ${A_('أضف مكمّل','Add a supplement')}</button></section>`;
-  const due=L_.filter(s=>spDue(s)),n=due.filter(s=>spTaken(s)).length,low=L_.filter(s=>s.stock!=null&&s.stock<=(s.warnAt??5));
-  return `<button class="card" data-act="sp-open" style="text-align:start;width:100%"><div class="sec-head" style="margin-bottom:2px"><h3>💊 ${A_('مكمّلاتي','My supplements')}</h3><span class="link">${A_('الكل','All')}</span></div><div class="muted small">${A_(`اليوم ${n} من ${due.length}`,`Today ${n} of ${due.length}`)}${low.length?` · <span style="color:#a0701a">⚠️ ${A_(`${esc(low[0].name)} بيخلص`,`${esc(low[0].name)} running low`)}</span>`:''}</div></button>`}
+  const R=spRows(),n=R.filter(r=>spTaken(r.s,r.j)).length,low=L_.filter(s=>s.stock!=null&&s.stock<=(s.warnAt??5));
+  return `<button class="card" data-act="sp-open" style="text-align:start;width:100%"><div class="sec-head" style="margin-bottom:2px"><h3>💊 ${A_('مكمّلاتي','My supplements')}</h3><span class="link">${A_('الكل','All')}</span></div><div class="muted small">${A_(`اليوم ${n} من ${R.length}`,`Today ${n} of ${R.length}`)}${low.length?` · <span style="color:#a0701a">⚠️ ${A_(`${esc(low[0].name)} بيخلص`,`${esc(low[0].name)} running low`)}</span>`:''}</div></button>`}
 /* list sheet */
 function spListSheet(){const L_=spList();
   openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sheet-close" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${A_('مكمّلاتي','My supplements')}</h2></div><button class="btn primary sm" data-act="sp-new">+ ${A_('إضافة','Add')}</button></div>
-  ${L_.length?`<div class="list">${L_.map(s=>{const st=spStreak(s),low=s.stock!=null&&s.stock<=(s.warnAt??5),pc=s.stock!=null&&s.stock0?Math.max(3,Math.min(100,s.stock/s.stock0*100)):0;
-    return `<button class="item" data-act="sp-edit" data-id="${s.id}" style="text-align:start"><span class="sp-ic">${s.ic||'💊'}</span><div class="grow"><div class="t">${esc(s.name)} ${st>1?`<span class="sp-pill">🔥 ${A_(st+' يوم',st+' days')}</span>`:''}</div><div class="muted small">${[esc(s.dose||''),spDaysTxt(s),spWhenTxt(s)].filter(Boolean).join(' · ')}${s.remind===false?' · 🔕':''}</div>${spMacHtml(s)}
-    ${s.stock!=null?`<div class="sp-stock"><i class="${low?'low':''}" style="width:${pc}%"></i></div><div class="muted small" ${low?'style="color:#a0701a"':''}>${low?'⚠️ ':''}${A_(`باقي ${s.stock} ${s.stock>=3&&s.stock<=10?'حصص':'حصة'}${s.stock0?' من '+s.stock0:''}${low?'، اطلب علبة':''}`,`${s.stock} servings left${low?' — reorder':''}`)}</div>`:''}</div></button>`}).join('')}</div>`
+  ${L_.length?`<div class="list">${L_.map(s=>{const st=spStreak(s),low=s.stock!=null&&s.stock<=(s.warnAt??5),pc=s.stock!=null&&s.stock0?Math.max(3,Math.min(100,s.stock/s.stock0*100)):0,N=s.doses.length;
+    const amt=N>1?A_(`${N} مرات · ${spUT(s,spDayN(s))} باليوم`,`${N}× · ${spUT(s,spDayN(s))} a day`):spUT(s,s.doses[0].n);
+    return `<button class="item" data-act="sp-edit" data-id="${s.id}" style="text-align:start"><span class="sp-ic">${s.ic||'💊'}</span><div class="grow"><div class="t">${esc(s.name)} ${st>1?`<span class="sp-pill">🔥 ${A_(st+' يوم',st+' days')}</span>`:''}</div><div class="muted small">${[amt,spDaysTxt(s),s.doses.map(spWhenTxt).join(lang()==='ar'?' و':', ')].filter(Boolean).join(' · ')}${s.remind===false?' · 🔕':''}</div>${spMacHtml(s)}
+    ${s.stock!=null?`<div class="sp-stock"><i class="${low?'low':''}" style="width:${pc}%"></i></div><div class="muted small" ${low?'style="color:#a0701a"':''}>${low?'⚠️ ':''}${spStockTxt(s)}${low?A_('، اطلب علبة',' — reorder'):''}</div>`:''}</div></button>`}).join('')}</div>`
   :`<div class="empty"><strong>${A_('ما أضفت مكمّلات','No supplements yet')}</strong>${A_('أضف أول مكمّل وحدد وقته','Add one and pick its time')}</div>`}
-  <p class="muted small" style="margin:0;text-align:center">${A_('الجرعة والقيم تكتبها أنت أو تجي من الباركود. عزم ما يقترح جرعات.','You enter the dose and values, or scan the barcode. Azm never suggests doses.')}</p>`)}
+  <p class="muted small" style="margin:0;text-align:center">${A_('الكمية والقيم تكتبها أنت أو تجي من الباركود والملصق. عزم ما يقترح جرعات.','You enter the amounts and values, or scan the barcode or label. Azm never suggests doses.')}</p>`)}
 /* editor */
 var spD=null;
-function spEdit(id){const s=spList().find(x=>x.id===id);spD=s?JSON.parse(JSON.stringify(s)):{id:gid('sp'),name:'',ic:'💊',dose:'',when:'time',time:'08:00',pre:30,days:'all',stock:null,warnAt:5,remind:true,mac:null,toFood:true};spD._new=!s;spRender()}
-function spRender(){const d=spD,ar=lang()==='ar',DN=ar?['أ','ن','ث','ر','خ','ج','س']:['S','M','T','W','T','F','S'],dd=Array.isArray(d.days)?d.days:[0,1,2,3,4,5,6],mc=d.mac||['','','',''];
+function spNew(){return {id:gid('sp'),name:'',ic:'💊',unit:'scoop',doses:[{when:'time',time:'08:00',pre:30,n:1}],days:'all',stock:null,warnAt:5,remind:true,mac:null,toFood:true}}
+function spEdit(id){const s=spList().find(x=>x.id===id);spD=s?JSON.parse(JSON.stringify(s)):spNew();spD._new=!s;spRender()}
+function spNumV(v){return v==null||v===''?'':String(Math.round(+v*100)/100)}
+function spRender(){const d=spD,ar=lang()==='ar',DN=ar?['أ','ن','ث','ر','خ','ج','س']:['S','M','T','W','T','F','S'],dd=Array.isArray(d.days)?d.days:[0,1,2,3,4,5,6],mc=d.mac||['','','',''],u1=spUL(d,1),N=d.doses.length,msg=d._msg||'';delete d._msg;
+  const tot=d.doses.reduce((a,x)=>a+(+x.n||0),0),tm=d.mac?d.mac.map(v=>(+v||0)*tot):null,dl=d.stock!=null?(()=>{const per=tot*spDays(d).length/7;return per>0?Math.floor(d.stock/per):null})():null;
   openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sp-back" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${d._new?A_('مكمّل جديد','New supplement'):esc(d.name)}</h2></div></div>
   <div class="tools">
   ${d._new?`<div class="sp-pre">${SP_PRE.map(p=>`<button data-act="sp-pre" data-v="${p[0]}" aria-pressed="${d.pre_k===p[0]}">${p[1]} ${ar?p[2][0]:p[2][1]}</button>`).join('')}</div>`:''}
   <div class="sp-src"><button class="btn" data-act="sp-bc">📷 ${A_('باركود العلبة','Scan barcode')}</button><label class="btn">🧾 ${A_('صوّر الملصق','Photo of label')}<input type="file" accept="image/*" id="sp-lab" hidden></label></div>
-  <p class="muted small" id="sp-msg" style="margin:0"></p>
-  <div class="sp-g2"><label><span class="eyebrow">${A_('الاسم','Name')}</span><input class="field" id="sp-n" maxlength="40" value="${esc(d.name)}" placeholder="${A_('مثلًا كرياتين','e.g. Creatine')}"></label><label><span class="eyebrow">${A_('الحصة (تكتبها أنت)','Serving (yours)')}</span><input class="field" id="sp-dose" maxlength="30" value="${esc(d.dose||'')}" placeholder="${A_('مثلًا 5 جرام','e.g. 5 g')}"></label></div>
-  <div class="eyebrow">${A_('القيم الغذائية لكل حصة (اختياري)','Nutrition per serving (optional)')}</div>
-  <div class="sp-g4">${[['k',A_('سعرات','kcal')],['p',A_('بروتين','Protein')],['c',A_('كارب','Carbs')],['f',A_('دهون','Fat')]].map(([k,l],i)=>`<label><span class="eyebrow">${l}</span><input class="field" id="sp-m${k}" inputmode="decimal" value="${mc[i]===''||mc[i]==null?'':fmt(mc[i])}" placeholder="—"></label>`).join('')}</div>
+  <p class="small" id="sp-msg" style="margin:0">${msg}</p>
+  <label style="display:flex;flex-direction:column;gap:3px"><span class="eyebrow">${A_('الاسم','Name')}</span><input class="field" id="sp-n" maxlength="40" value="${esc(d.name)}" placeholder="${A_('مثلًا كرياتين','e.g. Creatine')}"></label>
+  <div class="eyebrow">${A_('الوحدة','Unit')}</div>
+  <div class="sp-units">${Object.keys(spUs()).map(k=>`<button data-act="sp-unit" data-v="${k}" aria-pressed="${d.unit===k}">${ar?spUs()[k][0]:spUs()[k][2]}</button>`).join('')}</div>
+  <div class="eyebrow">${A_(`القيم الغذائية لكل ${u1} (اختياري)`,`Nutrition per ${u1} (optional)`)}</div>
+  <div class="sp-g4">${[['k',A_('سعرات','kcal')],['p',A_('بروتين','Protein')],['c',A_('كارب','Carbs')],['f',A_('دهون','Fat')]].map(([k,l],i)=>`<label><span class="eyebrow">${l}</span><input class="field ${d._ocr&&d._ocr.includes(k)?'sp-ocr':''}" id="sp-m${k}" inputmode="decimal" value="${spNumV(mc[i])}" placeholder="—"></label>`).join('')}</div>
   <label class="sp-tg"><span>🍽️ ${A_('ينضاف لأكلك لما تعلّم «أخذته»','Add to today\'s food when ticked')}</span><input type="checkbox" id="sp-tf" ${d.toFood!==false?'checked':''}></label>
-  <div class="eyebrow">${A_('متى؟','When?')}</div>
-  <div class="sp-when">${[['time','🕗 '+A_('ساعة','Time'),''],['pre','🏋️ '+A_('قبل التمرين','Before training'),''],['post','✅ '+A_('بعد التمرين','After training'),A_('أول ما تخلّص','when you finish')]].map(([k,l,sub])=>`<button data-act="sp-when" data-v="${k}" aria-pressed="${d.when===k}"><b>${l}</b><span>${sub}</span></button>`).join('')}</div>
-  ${d.when==='time'?`<input class="field" type="time" id="sp-time" value="${d.time||'08:00'}">`:d.when==='pre'?`<div class="chips" id="sp-prem">${[15,30,45,60].map(v=>`<button data-act="sp-prem" data-v="${v}" aria-pressed="${(d.pre||30)===v}">${A_(v+' د',v+' min')}</button>`).join('')}</div>${spTrainDays().length?'':`<p class="muted small" style="margin:0">${A_('يحتاج جدول أسبوعي في «التمارين» عشان نعرف وقت تمرينك.','Needs a weekly plan in Workouts so we know when you train.')}</p>`}`:''}
+  <div class="eyebrow">${A_('مراتك باليوم','Times a day')}</div>
+  ${d.doses.map((x,j)=>{const m=d.mac?d.mac.map(v=>(+v||0)*(+x.n||0)):null;return `<div class="sp-ds"><div class="sp-dh"><b>${N>1?A_('المرة '+(j+1),'Dose '+(j+1)):A_('الكمية','Amount')}</b><div class="sp-stp"><button data-act="sp-dn" data-j="${j}" data-d="-1" aria-label="−">−</button><input id="sp-dn-${j}" inputmode="decimal" value="${spNumV(x.n)}"><span>${spUL(d,+x.n)}</span><button data-act="sp-dn" data-j="${j}" data-d="1" aria-label="+">+</button></div>${N>1?`<button class="sp-dx" data-act="sp-ddel" data-j="${j}" aria-label="${A_('حذف المرة','Remove')}">×</button>`:''}</div>
+    <div class="sp-when">${[['time','🕗 '+A_('ساعة','Time')],['pre','🏋️ '+A_('قبل التمرين','Before')],['post','✅ '+A_('بعد التمرين','After')]].map(([k,l])=>`<button data-act="sp-when" data-j="${j}" data-v="${k}" aria-pressed="${x.when===k}"><b>${l}</b></button>`).join('')}</div>
+    ${x.when==='time'?`<input class="field" type="time" id="sp-time-${j}" value="${x.time||'08:00'}">`:x.when==='pre'?`<div class="chips">${[15,30,45,60].map(v=>`<button data-act="sp-prem" data-j="${j}" data-v="${v}" aria-pressed="${(x.pre||30)===v}">${A_(v+' د',v+' min')}</button>`).join('')}</div>`:`<div class="sp-dm">${A_('ينبهك بعد ما تخلّص تمرينك','Reminds you after you finish your workout')}</div>`}
+    ${m&&m.some(v=>v)?`<div class="sp-dm">${fmt(Math.round(m[0]))} ${A_('سعرة','kcal')} · ${fmt(Math.round(m[1]*10)/10)}${A_('ج بروتين','g protein')} · ${fmt(Math.round(m[2]*10)/10)}${A_('ج كارب','g carbs')}</div>`:''}</div>`}).join('')}
+  ${d.doses.some(x=>x.when==='pre')&&!spTrainDays().length?`<p class="muted small" style="margin:0">${A_('«قبل التمرين» يحتاج جدول أسبوعي في «التمارين» عشان نعرف وقت تمرينك.','"Before training" needs a weekly plan in Workouts so we know when you train.')}</p>`:''}
+  ${N<6?`<button class="sp-dadd" data-act="sp-dadd">+ ${A_('أضف مرة','Add a time')}</button>`:''}
+  ${N>1||tm?`<div class="sp-sum"><span>${A_('يومك:','Daily:')} <b>${spUT(d,tot)}</b></span>${tm&&tm.some(v=>v)?`<span>${fmt(Math.round(tm[0]))} ${A_('سعرة','kcal')} · ${fmt(Math.round(tm[1]*10)/10)}${A_('ج بروتين','g protein')}</span>`:''}</div>`:''}
   <div class="eyebrow">${A_('الأيام','Days')}</div>
   <div class="chips">${[['all',A_('كل يوم','Every day')],['train',A_('أيام التمرين','Training days')],['pick',A_('أختار','Pick')]].map(([k,l])=>`<button data-act="sp-days" data-v="${k}" aria-pressed="${k==='pick'?Array.isArray(d.days):d.days===k}">${l}</button>`).join('')}</div>
   ${Array.isArray(d.days)?`<div class="sp-days">${DN.map((n,i)=>`<button data-act="sp-day" data-v="${i}" aria-pressed="${dd.includes(i)}">${n}</button>`).join('')}</div>`:''}
-  <div class="sp-g2"><label><span class="eyebrow">${A_('حصص في العلبة (اختياري)','Servings in the tub (optional)')}</span><input class="field" id="sp-st" inputmode="numeric" value="${d.stock??''}" placeholder="—"></label><label><span class="eyebrow">${A_('نبهني لما يبقى','Warn me at')}</span><input class="field" id="sp-wa" inputmode="numeric" value="${d.warnAt??5}"></label></div>
+  <div class="sp-g2"><label><span class="eyebrow">${A_(`في العلبة (${spUL(d,5)})، اختياري`,`In the tub (${spUL(d,5)}), optional`)}</span><input class="field ${d._ocr&&d._ocr.includes('st')?'sp-ocr':''}" id="sp-st" inputmode="decimal" value="${spNumV(d.stock)}" placeholder="—"></label><label><span class="eyebrow">${A_('نبهني لما يبقى','Warn me at')}</span><input class="field" id="sp-wa" inputmode="decimal" value="${spNumV(d.warnAt??5)}"></label></div>
+  ${dl!=null?`<p class="muted small" style="margin:0">${d._spc?A_(`من الملصق: ${fmt(d._spc)} حصة. `,`From the label: ${fmt(d._spc)} servings. `):''}${A_(`يكفيك تقريبًا ${dl} ${dl>=3&&dl<=10?'أيام':'يوم'}.`,`Lasts about ${dl} days.`)}</p>`:''}
   <label class="sp-tg"><span>🔔 ${A_('تذكير','Reminder')}</span><input type="checkbox" id="sp-rm" ${d.remind!==false?'checked':''}></label>
   <button class="btn primary" data-act="sp-save" style="width:100%">${t('saveBtn')}</button>
   ${d._new?'':`<button class="btn danger-ghost" data-act="sp-del" style="width:100%">${A_('حذف المكمّل','Delete supplement')}</button>`}</div>`)}
-function spGrab(){const d=spD,v=id=>{const e=$('#'+id);return e?e.value:''},n=x=>{const s=normDigits(x).trim();return s===''?null:+s};
-  d.name=v('sp-n').trim();d.dose=v('sp-dose').trim();const m=['k','p','c','f'].map(k=>n(v('sp-m'+k)));d.mac=m.some(x=>x!=null&&x>0)?m.map(x=>x||0):null;
-  const tf=$('#sp-tf');if(tf)d.toFood=tf.checked;const tm=$('#sp-time');if(tm)d.time=tm.value||'08:00';
-  const st=n(v('sp-st'));d.stock=st!=null&&st>=0?Math.round(st):null;const wa=n(v('sp-wa'));d.warnAt=wa!=null?Math.max(0,Math.round(wa)):5;const rm=$('#sp-rm');if(rm)d.remind=rm.checked}
+/* "1,210" -> 1210 ; "2,5" / "2٫5" -> 2.5 */
+function spNum(x){let s=String(x==null?'':x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim();if(s==='')return null;
+  s=s.replace(/(\d)[,٬](\d{3})(?!\d)/g,'$1$2').replace(/[٫,]/g,'.').replace(/[^\d.\-]/g,'');const v=parseFloat(s);return isFinite(v)?v:null}
+function spGrab(){const d=spD;if(!d)return;const v=id=>{const e=$('#'+id);return e?e.value:null};
+  const nm=v('sp-n');if(nm!=null)d.name=nm.trim();
+  if($('#sp-mk')){const m=['k','p','c','f'].map(k=>spNum(v('sp-m'+k)));d.mac=m.some(x=>x!=null&&x>0)?m.map(x=>x||0):null}
+  d.doses.forEach((x,j)=>{const n=spNum(v('sp-dn-'+j));if(n!=null&&n>0)x.n=Math.round(n*100)/100;const tm=v('sp-time-'+j);if(tm)x.time=tm});
+  const tf=$('#sp-tf');if(tf)d.toFood=tf.checked;
+  if($('#sp-st')){const st=spNum(v('sp-st'));d.stock=st!=null&&st>=0?Math.round(st*10)/10:null;const wa=spNum(v('sp-wa'));d.warnAt=wa!=null?Math.max(0,wa):5}
+  const rm=$('#sp-rm');if(rm)d.remind=rm.checked}
 /* taking */
 function spFoodId(s){return 'sp_'+s.id}
-function spSyncFood(s){if(!s.mac)return;const f={id:spFoodId(s),ar:s.name,en:s.name,m:s.mac.map(x=>+x||0),u:100,un:[s.dose||'حصة'],ue:[s.dose||'serving']};
+function spSyncFood(s){if(!s.mac)return;const u=spUs()[s.unit]||spUs().srv,f={id:spFoodId(s),ar:s.name,en:s.name,m:s.mac.map(x=>+x||0),u:100,un:[u[0]],ue:[u[1]]};
   S.profile.customFood=(S.profile.customFood||[]).filter(x=>x.id!==f.id).concat([f])}
-function spTake(id,quiet){const s=spList().find(x=>x.id===id);if(!s)return;const k=todayK(),L=spLog();if((L[k]||{})[id])return;
-  L[k]=Object.assign({},L[k],{[id]:Date.now()});const ks=Object.keys(L).sort();while(ks.length>120)delete L[ks.shift()];
-  if(s.toFood!==false&&s.mac){spSyncFood(s);const F_=Object.assign({},S.profile.food||{});F_[k]=(F_[k]||[]).concat([{k:spFoodId(s),a:100,n:1,sp:id}]);S.profile.food=F_}
-  let warn=false;if(s.stock!=null){s.stock=Math.max(0,s.stock-1);warn=s.stock===(s.warnAt??5)||s.stock===0}
-  saveProfile();spCancelLater(s);if(!quiet){const st=spStreak(s);toast(A_(`أخذت ${s.name} ✓${st>1?` · 🔥 ${st} يوم`:''}`,`${s.name} ✓${st>1?` · 🔥 ${st} days`:''}`))}
+function spTake(id,j,quiet,k){const s=spList().find(x=>x.id===id);j=+j||0;if(!s||!s.doses[j])return;k=k||todayK();const L=spLog();if(spTaken(s,j,k))return;
+  L[k]=Object.assign({},L[k],{[id+'#'+j]:Date.now()});const ks=Object.keys(L).sort();while(ks.length>120)delete L[ks.shift()];
+  const n=+s.doses[j].n||1;
+  if(s.toFood!==false&&s.mac){spSyncFood(s);const F_=Object.assign({},S.profile.food||{});F_[k]=(F_[k]||[]).concat([{k:spFoodId(s),a:100*n,n,sp:id,j}]);S.profile.food=F_}
+  let warn=false;if(s.stock!=null){const w=s.warnAt??5,was=s.stock;s.stock=Math.max(0,Math.round((s.stock-n)*10)/10);warn=(was>w&&s.stock<=w)||(was>0&&s.stock===0)}
+  saveProfile();spCancelLater(s,j);if(!quiet){const st=spStreak(s);toast(A_(`أخذت ${s.name}${s.doses.length>1?` (${j+1} من ${s.doses.length})`:''} ✓${st>1?` · 🔥 ${st} يوم`:''}`,`${s.name} ✓${st>1?` · 🔥 ${st} days`:''}`))}
   if(warn)spLowNotice(s);render(true)}
-function spUntake(id){const s=spList().find(x=>x.id===id);if(!s)return;const k=todayK(),L=spLog();if(!(L[k]||{})[id])return;const o=Object.assign({},L[k]);delete o[id];L[k]=o;
-  const F_=Object.assign({},S.profile.food||{});F_[k]=(F_[k]||[]).filter(x=>x.sp!==id);S.profile.food=F_;if(s.stock!=null)s.stock++;saveProfile();render(true)}
-async function spLowNotice(s){const msg=s.stock===0?A_(`خلص ${s.name}`,`${s.name} is finished`):A_(`${s.name} بيخلص: باقي ${s.stock} حصص`,`${s.name} running low: ${s.stock} left`);toast('⚠️ '+msg);
-  const LN=natP('LocalNotifications');if(!LN)return;try{await LN.schedule({notifications:[{id:3990,title:'⚠️ '+msg,body:A_('اطلب علبة جديدة','Time to reorder'),schedule:{at:new Date(Date.now()+1500)}}]})}catch(e){}}
-/* notifications */
-function spNotifs(){const out=[];if(!spList().length)return out;const ar=lang()==='ar';
-  spList().forEach((s,i)=>{if(s.remind===false||i>40)return;let hm=null;
-    if(s.when==='time')hm=(s.time||'08:00').split(':').map(Number);
-    else if(s.when==='pre'){const [h,m]=(S.profile.planTime||'18:00').split(':').map(Number);let t_=h*60+(m||0)-(s.pre||30);if(t_<0)t_+=1440;hm=[Math.floor(t_/60),t_%60]}
-    if(!hm)return;const days=s.when==='pre'?(spTrainDays().length?spTrainDays():[]):spDays(s);
-    const body=[s.dose,s.mac&&+s.mac[1]?A_(`${fmt(s.mac[1])}ج بروتين`,`${fmt(s.mac[1])} g protein`):''].filter(Boolean).join(' · ')||'عزم';
-    const base={title:A_(`${s.ic||'💊'} وقت ${s.name}`,`${s.ic||'💊'} Time for ${s.name}`),body,actionTypeId:'AZM_SUPP',extra:{sp:s.id},sound:'azm.wav'};
-    if(days.length===7)out.push(Object.assign({id:3000+i*8},base,{schedule:{on:{hour:hm[0],minute:hm[1]||0},repeats:true,allowWhileIdle:true}}));
-    else days.forEach(d=>out.push(Object.assign({id:3000+i*8+1+d},base,{schedule:{on:{weekday:d+1,hour:hm[0],minute:hm[1]||0},repeats:true,allowWhileIdle:true}})))});
+function spUntake(id,j){const s=spList().find(x=>x.id===id);j=+j||0;if(!s)return;const k=todayK(),L=spLog();if(!spTaken(s,j,k))return;const o=Object.assign({},L[k]);delete o[id+'#'+j];if(j===0)delete o[id];L[k]=o;
+  const F_=Object.assign({},S.profile.food||{});let gone=false;F_[k]=(F_[k]||[]).filter(x=>{if(!gone&&x.sp===id&&(x.j===j||(x.j==null&&j===0))){gone=true;return false}return true});S.profile.food=F_;
+  if(s.stock!=null)s.stock=Math.round((s.stock+(+s.doses[j]?.n||1))*10)/10;saveProfile();render(true)}
+async function spLowNotice(s){const dl=spDaysLeft(s),msg=s.stock===0?A_(`خلص ${s.name}`,`${s.name} is finished`):A_(`${s.name} بيخلص: باقي ${fmt(s.stock)} ${spUL(s,s.stock)}`,`${s.name} running low: ${fmt(s.stock)} ${spUL(s,s.stock)} left`);toast('⚠️ '+msg);
+  const LN=natP('LocalNotifications');if(!LN)return;try{await LN.schedule({notifications:[{id:3990,title:'⚠️ '+msg,body:dl?A_(`تقريبًا ${dl} ${dl>=3&&dl<=10?'أيام':'يوم'}. اطلب علبة جديدة`,`About ${dl} days. Time to reorder`):A_('اطلب علبة جديدة','Time to reorder'),schedule:{at:new Date(Date.now()+1500)}}]})}catch(e){}}
+/* notifications: one per dose (ids 3000 + supp*48 + dose*8 + day) */
+function spNTitle(s,j,pre){const N=s.doses.length;return (pre||A_(`${s.ic||'💊'} وقت ${s.name}`,`${s.ic||'💊'} Time for ${s.name}`))+(N>1?A_(` · المرة ${j+1} من ${N}`,` · ${j+1} of ${N}`):'')}
+function spNBody(s,j){return [spUT(s,s.doses[j].n),spMacTxt(spDMac(s,j))].filter(Boolean).join(' · ')||'عزم'}
+function spNotifs(){const out=[];spList().forEach((s,i)=>{if(s.remind===false||i>18)return;s.doses.slice(0,6).forEach((d,j)=>{let hm=null;
+    if(d.when==='time')hm=(d.time||'08:00').split(':').map(Number);
+    else if(d.when==='pre'){let t_=spMin(d);if(t_<0)t_+=1440;hm=[Math.floor(t_/60),t_%60]}
+    if(!hm)return;const days=d.when==='pre'?spTrainDays().filter(x=>spDays(s).includes(x)):spDays(s);if(!days.length)return;
+    const base={title:spNTitle(s,j),body:spNBody(s,j),actionTypeId:'AZM_SUPP',extra:{sp:s.id,j},sound:'azm.wav'},id0=3000+i*48+j*8;
+    if(days.length===7)out.push(Object.assign({id:id0},base,{schedule:{on:{hour:hm[0],minute:hm[1]||0},repeats:true,allowWhileIdle:true}}));
+    else days.forEach(x=>out.push(Object.assign({id:id0+1+x},base,{schedule:{on:{weekday:x+1,hour:hm[0],minute:hm[1]||0},repeats:true,allowWhileIdle:true}})))})});
   return out}
-async function spCancelLater(s){const LN=natP('LocalNotifications');if(!LN)return;const i=spList().indexOf(s);try{await LN.cancel({notifications:[{id:3950+i}]})}catch(e){}}
-async function spLater(id,min,title){const LN=natP('LocalNotifications');if(!LN)return;const i=spList().findIndex(x=>x.id===id);if(i<0)return;const s=spList()[i];
-  try{await LN.schedule({notifications:[{id:3950+i,title:title||A_(`${s.ic||'💊'} لا تنسى ${s.name}`,`${s.ic||'💊'} Don't forget ${s.name}`),body:s.dose||'عزم',actionTypeId:'AZM_SUPP',extra:{sp:s.id},schedule:{at:new Date(Date.now()+min*6e4),allowWhileIdle:true},sound:'azm.wav'}]})}catch(e){}}
-function suppAfterWorkout(){const L_=spList().filter(s=>s.when==='post'&&!spTaken(s));if(!L_.length)return;
-  setTimeout(()=>toast(A_(`${L_[0].ic||'💊'} خلّصت تمرينك، لا تنسى ${L_.map(s=>s.name).join(' و')}`,`Workout done — don't forget ${L_.map(s=>s.name).join(', ')}`)),3200);
-  L_.forEach(s=>{if(s.remind!==false)spLater(s.id,15,A_(`${s.ic||'💊'} خلّصت تمرينك، لا تنسى ${s.name}`,`${s.ic||'💊'} Workout done — don't forget ${s.name}`))})}
+function spLaterId(s,j){return 4000+spList().indexOf(s)*8+(+j||0)}
+async function spCancelLater(s,j){const LN=natP('LocalNotifications');if(!LN)return;try{await LN.cancel({notifications:[{id:spLaterId(s,j)}]})}catch(e){}}
+async function spLater(id,j,min,title){const LN=natP('LocalNotifications');if(!LN)return;const s=spList().find(x=>x.id===id);j=+j||0;if(!s||!s.doses[j])return;
+  try{await LN.schedule({notifications:[{id:spLaterId(s,j),title:title||spNTitle(s,j,A_(`${s.ic||'💊'} لا تنسى ${s.name}`,`${s.ic||'💊'} Don't forget ${s.name}`)),body:spNBody(s,j),actionTypeId:'AZM_SUPP',extra:{sp:s.id,j},schedule:{at:new Date(Date.now()+min*6e4),allowWhileIdle:true},sound:'azm.wav'}]})}catch(e){}}
+function suppAfterWorkout(){const R=spRows().filter(r=>r.d.when==='post'&&!spTaken(r.s,r.j));if(!R.length)return;const names=[...new Set(R.map(r=>r.s.name))];
+  setTimeout(()=>toast(A_(`${R[0].s.ic||'💊'} خلّصت تمرينك، لا تنسى ${names.join(' و')}`,`Workout done — don't forget ${names.join(', ')}`)),3200);
+  R.forEach(r=>{if(r.s.remind!==false)spLater(r.s.id,r.j,15,spNTitle(r.s,r.j,A_(`${r.s.ic||'💊'} خلّصت تمرينك، لا تنسى ${r.s.name}`,`${r.s.ic||'💊'} Workout done — ${r.s.name}`)))})}
 (function(){const LN=natP('LocalNotifications');if(!LN||!LN.registerActionTypes)return;
   try{LN.registerActionTypes({types:[{id:'AZM_SUPP',actions:[{id:'take',title:lang()==='ar'?'✓ أخذته':'✓ Took it'},{id:'later',title:lang()==='ar'?'⏰ بعد ساعة':'⏰ In an hour'}]}]}).catch(()=>{})}catch(e){}
-  try{LN.addListener('localNotificationActionPerformed',ev=>{const n=ev&&ev.notification,id=n&&n.extra&&n.extra.sp;if(!id)return;if(ev.actionId==='take')spTake(id);else if(ev.actionId==='later')spLater(id,60)})}catch(e){}})();
+  try{LN.addListener('localNotificationActionPerformed',ev=>{const n=ev&&ev.notification,x=n&&n.extra,id=x&&x.sp;if(!id)return;const j=+x.j||0;if(ev.actionId==='take')spTake(id,j);else if(ev.actionId==='later')spLater(id,j,60)})}catch(e){}})();
+/* home-screen widget: today's rows, and ticks made on the widget */
+function spWidget(){const R=spRows();if(!R.length)return {};return {spDone:R.filter(r=>spTaken(r.s,r.j)).length,spTot:R.length,
+  sp:R.slice(0,8).map(({s,j,d})=>({id:s.id+'#'+j,ic:s.ic||'💊',n:s.name+(s.doses.length>1?` ${j+1}/${s.doses.length}`:''),sub:[spUT(s,d.n),spWhenTxt(d)].join(' · '),done:spTaken(s,j)}))}}
+var spWTBusy=false;async function spWidgetTaken(){const Z=natP('Azm');if(!Z||!Z.widgetTaken||spWTBusy)return;spWTBusy=true;
+  try{const r=await Z.widgetTaken(),it=(r&&r.items)||[];let n=0;it.forEach(x=>{const m=String(x.id||'').split('#'),k=x.at?spDayKey(+x.at):todayK();const s=spList().find(y=>y.id===m[0]);if(s&&!spTaken(s,+m[1]||0,k)){spTake(m[0],+m[1]||0,true,k);n++}});
+    if(n)toast(A_(`انحسب من الويدجت ✓ (${n})`,`Logged from the widget ✓ (${n})`))}catch(e){}finally{spWTBusy=false}}
+setTimeout(spWidgetTaken,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)spWidgetTaken()});
 /* nutrition label photo -> numbers (on-device) */
-var SPK=[['k',/calories|energy|kcal|سعرات|طاقة/i,[0,1500]],['p',/protein|بروتين/i,[0,120]],['c',/carbohydrate|carbs?\b|كربوهيدرات|كارب/i,[0,300]],['f',/total\s*fat|\bfat\b|دهون/i,[0,120]]];
-function spParse(lines){const out={},num=t_=>{const m=String(t_).replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g);return m?m.map(Number):[]};
-  lines=lines.slice().sort((a,b)=>b.y-a.y||a.x-b.x);
-  SPK.forEach(([k,re,[lo,hi]])=>{for(const L_ of lines){if(!re.test(L_.t))continue;if(k==='f'&&/saturated|trans|مشبعة/i.test(L_.t))continue;if(k==='k'&&/kj\b/i.test(L_.t)&&!/kcal/i.test(L_.t))continue;
+var SPK=[['k',/calories|energy|kcal|سعرات|طاقة/i,[0,2500]],['p',/protein|بروتين/i,[0,150]],['c',/carbohydrate|carbs?\b|كربوهيدرات|كارب/i,[0,400]],['f',/total\s*fat|\bfat\b|دهون/i,[0,150]]];
+var SPUW=[[/scoops?|سكوب|ملعق/i,'scoop'],[/capsules?|caps\b|tablets?|softgels?|pills?|كبسول|حبة|حبات|أقراص|قرص/i,'pill'],[/packets?|packs?|sachets?|stick|باكيت|ظرف|كيس/i,'pack']];
+function spServ(txt){txt=String(txt||'');const r={};const m=txt.match(/(\d+(?:[.,]\d+)?)\s*([A-Za-z؀-ۿ]+)/g)||[];
+  for(const p of m){const mm=p.match(/(\d+(?:[.,]\d+)?)\s*(.+)/),n=parseFloat(mm[1].replace(',','.'));const u=SPUW.find(x=>x[0].test(mm[2]));if(u&&n>0&&n<=20){r.sz=n;r.uk=u[1];break}}
+  const g=txt.match(/(\d+(?:[.,]\d+)?)\s*(?:g|gr|grams?|جرام|غرام|جم)\b/i);if(g)r.g=parseFloat(g[1].replace(',','.'));return r}
+function spParse(lines){const out={},num=t_=>{const m=String(t_).replace(/(\d)[,.](\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g);return m?m.map(Number):[]};
+  lines=lines.slice().sort((a,b)=>b.y-a.y||a.x-b.x);const rowOf=L_=>lines.filter(o=>o!==L_&&Math.abs((o.y+o.h/2)-(L_.y+L_.h/2))<Math.max(L_.h,0.012)).sort((a,b)=>Math.abs(a.x-L_.x)-Math.abs(b.x-L_.x));
+  SPK.forEach(([k,re,[lo,hi]])=>{for(const L_ of lines){if(!re.test(L_.t))continue;if(k==='f'&&/saturated|trans|مشبعة/i.test(L_.t))continue;if(k==='k'&&/kj\b/i.test(L_.t)&&!/kcal/i.test(L_.t))continue;if(k==='k'&&/from fat|daily|2,?000/i.test(L_.t))continue;
     let c=num(L_.t.split(re).slice(1).join(' ')).filter(v=>v>=lo&&v<=hi);
-    if(!c.length){const row=lines.filter(o=>o!==L_&&Math.abs((o.y+o.h/2)-(L_.y+L_.h/2))<Math.max(L_.h,0.012)).sort((a,b)=>Math.abs(a.x-L_.x)-Math.abs(b.x-L_.x));for(const o of row){c=num(o.t).filter(v=>v>=lo&&v<=hi);if(c.length)break}}
-    if(c.length){out[k]=c[0];break}}});return out}
+    if(!c.length){for(const o of rowOf(L_)){c=num(o.t).filter(v=>v>=lo&&v<=hi);if(c.length)break}}
+    if(c.length){out[k]=c[0];break}}});
+  for(const L_ of lines){if(/serving\s*size|حجم\s*الحصة|الحصة\s*:/i.test(L_.t)){let sv=spServ(L_.t);if(!sv.sz)for(const o of rowOf(L_)){sv=Object.assign(spServ(o.t),sv.g?{g:sv.g}:{});if(sv.sz)break}if(sv.sz){out.sz=sv.sz;out.uk=sv.uk}if(sv.g)out.g=sv.g;break}}
+  for(const L_ of lines){if(/servings?\s*per\s*(container|pack|tub|bag)|عدد\s*الحصص|حصص\s*في/i.test(L_.t)){let c=num(L_.t).filter(v=>v>0&&v<1000);if(!c.length)for(const o of rowOf(L_)){c=num(o.t).filter(v=>v>0&&v<1000);if(c.length)break}if(c.length)out.spc=c[0];break}}
+  return out}
+/* per-serving values + serving description -> per-unit values in the editor */
+function spApplyServ(per,sv,spc){const d=spD,r1=x=>Math.round((+x||0)*10)/10;let note='';
+  if(sv.sz&&sv.uk){d.unit=sv.uk;d.mac=per.map((v,i)=>i?r1(v/sv.sz):Math.round(v/sv.sz));
+    if(sv.sz>1)note=A_(`الحصة في الملصق <b>${fmt(sv.sz)} ${spUs()[sv.uk][0]}${sv.g?` (${fmt(sv.g)} جرام)`:''}</b> = ${fmt(Math.round(per[0]))} سعرة. قسمناها، فالقيم تحت <b>لكل ${spUs()[sv.uk][0]}</b>.`,`Label serving is <b>${fmt(sv.sz)} ${spUs()[sv.uk][2]}</b> = ${fmt(Math.round(per[0]))} kcal. Divided, so values below are <b>per ${spUs()[sv.uk][1]}</b>.`);
+    else note=A_(`القيم <b>لكل ${spUs()[sv.uk][0]}</b> من الملصق.`,`Values are <b>per ${spUs()[sv.uk][1]}</b> from the label.`)}
+  else{d.mac=per.map((v,i)=>i?r1(v):Math.round(v));if(!spUs()[d.unit]||d.unit==='scoop'&&!sv.uk)d.unit='srv';note=A_('القيم لحصة كاملة كما في الملصق. إذا الحصة أكثر من سكوب غيّر الوحدة وقسّم.','Values are for one full serving as on the label.')}
+  if(spc>0&&d.stock==null){d.stock=Math.round(spc*(sv.sz&&sv.uk?sv.sz:1));d._spc=spc;d._ocr=(d._ocr||[]).concat(['st'])}
+  return note}
 SH.addEventListener('change',async e=>{if(e.target.id!=='sp-lab')return;const f=e.target.files&&e.target.files[0];if(!f)return;const st=$('#sp-msg');if(st)st.textContent=A_('جاري القراءة…','Reading…');spGrab();
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
     const sc=Math.min(1,2200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const Z=natP('Azm');if(!Z||!Z.ocrImage){if(st)st.textContent=A_('حدّث التطبيق عشان تستخدم التصوير','Update the app to use this');return}
-    const r=await Z.ocrImage({b64:c.toDataURL('image/jpeg',0.9).split(',')[1]}),v=spParse((r&&r.lines)||[]),n=Object.keys(v).length;
-    if(n){const m=spD.mac||[0,0,0,0];['k','p','c','f'].forEach((k,i)=>{if(v[k]!=null)m[i]=v[k]});spD.mac=m;spRender();['k','p','c','f'].forEach(k=>{if(v[k]!=null){const el=$('#sp-m'+k);if(el)el.classList.add('sp-ocr')}})}
-    const st2=$('#sp-msg');if(st2)st2.textContent=n?A_(`لقينا ${n} من القيم ✓ راجعها: لازم تكون «لكل حصة» مو لكل 100 جرام`,`Found ${n} values ✓ check they are per serving, not per 100 g`):A_('ما قدرنا نقرأ الملصق، جرّب صورة أوضح أو اكتبها بيدك','Couldn\'t read the label. Try a clearer photo or type them');
-  }catch(err){if(st)st.textContent=A_('ما قدرنا نقرأ الصورة','Couldn\'t read the photo')}finally{e.target.value=''}});
+    const r=await Z.ocrImage({b64:c.toDataURL('image/jpeg',0.9).split(',')[1]});spOcrApply(spParse((r&&r.lines)||[]));
+  }catch(err){const s2=$('#sp-msg');if(s2)s2.textContent=A_('ما قدرنا نقرأ الصورة','Couldn\'t read the photo')}finally{e.target.value=''}});
+function spOcrApply(v){const ks=['k','p','c','f'].filter(k=>v[k]!=null);
+  if(!ks.length){spD._msg=A_('ما قدرنا نقرأ الملصق، جرّب صورة أوضح أو اكتبها بيدك','Couldn\'t read the label. Try a clearer photo or type them');spRender();return}
+  const old=spD.mac||[0,0,0,0],per=['k','p','c','f'].map((k,i)=>v[k]!=null?v[k]:old[i]);spD._ocr=ks.slice();
+  spD._msg='✓ '+spApplyServ(per,{sz:v.sz,uk:v.uk,g:v.g},v.spc)+A_(' راجعها.',' Check them.');spRender()}
 async function spBarcode(){const Z=natP('Azm');if(!Z){toast(A_('الباركود يشتغل في تطبيق الآيفون','Barcode works in the iPhone app'));return}spGrab();let r;
   try{r=await Z.scanBarcode()}catch(e){toast(A_('حدّث التطبيق عشان تستخدم الباركود','Update the app to use barcode scanning'));return}
   if(!r||r.cancelled)return;if(r.denied){toast(A_('اسمح للتطبيق يستخدم الكاميرا من الإعدادات','Allow camera access in Settings'));return}
   const code=String(r.code||'').replace(/\D/g,'')||String(r.code||'');if(!code)return;const st=$('#sp-msg');if(st)st.textContent=A_('أدوّر على المنتج…','Looking it up…');
   const L_=await bcLookup(code);spD.bc=code;
   if(L_&&L_.name&&!spD.name)spD.name=[L_.name,L_.brand].filter(Boolean).join(' · ').slice(0,40);
-  if(L_&&L_.kc>0){const sq=+L_.sq>0&&+L_.sq<500?+L_.sq:0,f=sq?sq/100:1,r1=x=>Math.round((+x||0)*f*10)/10;spD.mac=[Math.round(L_.kc*f),r1(L_.p),r1(L_.c),r1(L_.f)];if(sq&&!spD.dose)spD.dose=A_(`حصة ${Math.round(sq)} جرام`,`${Math.round(sq)} g serving`);spD._msg=sq?A_('لقينا المنتج ✓ القيم لكل حصة، راجعها','Found it ✓ values are per serving — check them'):A_('لقينا المنتج ✓ القيم لكل 100 جرام، عدّلها لحصتك','Found it ✓ values are per 100 g — adjust to your serving')}
+  if(L_&&L_.kc>0){const sq=+L_.sq>0&&+L_.sq<1000?+L_.sq:0;
+    if(sq){const f=sq/100,per=[L_.kc*f,L_.p*f,L_.c*f,L_.f*f],sv=spServ(L_.ss);spD._ocr=['k','p','c','f'];spD._msg=A_('لقينا المنتج ✓ ','Found it ✓ ')+spApplyServ(per,Object.assign(sv,{g:sq}),0)}
+    else{spD.mac=[Math.round(L_.kc),Math.round(L_.p*10)/10,Math.round(L_.c*10)/10,Math.round(L_.f*10)/10];spD.unit='srv';spD._msg=A_('لقينا المنتج ✓ القيم لكل 100 جرام، عدّلها لكل وحدة','Found it ✓ values are per 100 g — adjust per unit')}}
   else spD._msg=L_===false?A_('ما قدرنا نوصل لقاعدة المنتجات، تأكد من الإنترنت','Could not reach the product database'):A_('المنتج مو موجود، صوّر جدول القيم أو اكتبها بيدك','Not found — photograph the label or type the values');
-  spRender();const m=$('#sp-msg');if(m)m.textContent=spD._msg||'';delete spD._msg}
+  spRender()}
 /* actions */
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const A=b.dataset.act;if(!A.startsWith('sp-'))return;
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const A=b.dataset.act;if(!A.startsWith('sp-'))return;const j=+b.dataset.j||0;
   if(A==='sp-open')spListSheet();
   else if(A==='sp-new')spEdit();
   else if(A==='sp-edit')spEdit(b.dataset.id);
   else if(A==='sp-back'){spD=null;spListSheet()}
-  else if(A==='sp-take'){spTake(b.dataset.id);if(!SH.hidden&&$('#sheet .sheet-in'))spListSheet()}
-  else if(A==='sp-untake')spUntake(b.dataset.id);
-  else if(A==='sp-pre'){spGrab();const p=SP_PRE.find(x=>x[0]===b.dataset.v);if(!p)return;const ar=lang()==='ar';spD.pre_k=p[0];spD.ic=p[1];spD.name=ar?p[2][0]:p[2][1];if(!spD.dose)spD.dose=ar?p[3][0]:p[3][1];
-    if(p[0]==='whey'||p[0]==='pre'){spD.when=p[0]==='whey'?'post':'pre';spD.days='train'}else if(p[0]==='mag'||p[0]==='zma'){spD.when='time';spD.time='22:30'}spRender()}
-  else if(A==='sp-when'){spGrab();spD.when=b.dataset.v;spRender()}
-  else if(A==='sp-prem'){spD.pre=+b.dataset.v;$('#sp-prem').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(A==='sp-take'){spTake(b.dataset.id,j);if(!SH.hidden&&$('#sheet .sheet-in'))spListSheet()}
+  else if(A==='sp-untake')spUntake(b.dataset.id,j);
+  else if(A==='sp-pre'){spGrab();const p=SP_PRE.find(x=>x[0]===b.dataset.v);if(!p)return;const ar=lang()==='ar';spD.pre_k=p[0];spD.ic=p[1];spD.name=ar?p[2][0]:p[2][1];spD.unit=p[3];spD.doses=[{when:'time',time:'08:00',pre:30,n:p[4]}];spD.days='all';
+    if(p[0]==='whey'||p[0]==='pre'){spD.doses[0].when=p[0]==='whey'?'post':'pre';spD.days='train'}else if(p[0]==='mag'||p[0]==='zma')spD.doses[0].time='22:30';spRender()}
+  else if(A==='sp-unit'){spGrab();spD.unit=b.dataset.v;spRender()}
+  else if(A==='sp-when'){spGrab();spD.doses[j].when=b.dataset.v;spRender()}
+  else if(A==='sp-prem'){spGrab();spD.doses[j].pre=+b.dataset.v;spRender()}
+  else if(A==='sp-dn'){spGrab();const x=spD.doses[j],stp=(spUs()[spD.unit]||spUs().srv)[3];x.n=Math.max(stp,Math.round(((+x.n||0)+stp*(+b.dataset.d))*100)/100);spRender()}
+  else if(A==='sp-dadd'){spGrab();const last=spD.doses[spD.doses.length-1];spD.doses.push({when:'post',time:'20:00',pre:30,n:last?last.n:1});spRender()}
+  else if(A==='sp-ddel'){spGrab();if(spD.doses.length>1)spD.doses.splice(j,1);spRender()}
   else if(A==='sp-days'){spGrab();const v=b.dataset.v;spD.days=v==='pick'?(Array.isArray(spD.days)?spD.days:[0,1,2,3,4,5,6]):v;spRender()}
-  else if(A==='sp-day'){spGrab();const i=+b.dataset.v,dd=Array.isArray(spD.days)?spD.days.slice():[0,1,2,3,4,5,6];const j=dd.indexOf(i);if(j>=0){if(dd.length>1)dd.splice(j,1)}else dd.push(i);spD.days=dd.sort();spRender()}
+  else if(A==='sp-day'){spGrab();const i=+b.dataset.v,dd=Array.isArray(spD.days)?spD.days.slice():[0,1,2,3,4,5,6];const k=dd.indexOf(i);if(k>=0){if(dd.length>1)dd.splice(k,1)}else dd.push(i);spD.days=dd.sort();spRender()}
   else if(A==='sp-bc')spBarcode();
   else if(A==='sp-save'){spGrab();const d=spD;if(!d.name){toast(A_('اكتب اسم المكمّل','Enter a name'));return}if(d.stock!=null&&(d._new||d.stock0==null||d.stock>d.stock0))d.stock0=d.stock;if(d.stock==null)d.stock0=null;
-    const nw=d._new;delete d._new;delete d.pre_k;const L_=spList(),i=L_.findIndex(x=>x.id===d.id);if(i>=0)L_[i]=d;else L_.push(d);if(d.mac)spSyncFood(d);saveProfile();spD=null;natSyncSoon();spListSheet();render(true);
+    const nw=d._new;['_new','pre_k','_ocr','_spc','_msg','when','time','pre','dose'].forEach(k=>delete d[k]);const L_=spList(),i=L_.findIndex(x=>x.id===d.id);if(i>=0)L_[i]=d;else L_.push(d);if(d.mac)spSyncFood(d);saveProfile();spD=null;natSyncSoon();spListSheet();render(true);
     toast(nw?A_(`انضاف ${d.name} ✓`,`${d.name} added ✓`):A_('انحفظ ✓','Saved ✓'))}
   else if(A==='sp-del'){if(await ask(A_(`تحذف ${spD.name}؟`,`Delete ${spD.name}?`),A_('حذف','Delete'),true)){S.profile.supps=spList().filter(x=>x.id!==spD.id);saveProfile();spD=null;natSyncSoon();spListSheet();render(true)}}
 });

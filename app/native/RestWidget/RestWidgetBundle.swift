@@ -10,6 +10,7 @@ struct RestWidgetBundle: WidgetBundle {
   var body: some Widget {
     RestLiveActivity()
     AzmHomeWidget()
+    AzmSuppWidget()
   }
 }
 

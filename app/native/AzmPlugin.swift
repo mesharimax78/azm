@@ -24,6 +24,7 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
     CAPPluginMethod(name: "ocrImage", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "widgetSet", returnType: CAPPluginReturnPromise),
+    CAPPluginMethod(name: "widgetTaken", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
     CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise)
   ]
@@ -189,8 +190,14 @@ public class AzmPlugin: CAPPlugin, CAPBridgedPlugin {
   @objc func widgetSet(_ call: CAPPluginCall) {
     guard let json = call.getString("json") else { call.resolve(["ok": false]); return }
     AzmShared.write(json)
-    if #available(iOS 14.0, *) { WidgetCenter.shared.reloadTimelines(ofKind: "AzmHome") }
+    if #available(iOS 14.0, *) { WidgetCenter.shared.reloadTimelines(ofKind: "AzmHome"); WidgetCenter.shared.reloadTimelines(ofKind: "AzmSupps") }
     call.resolve(["ok": AzmShared.read() != nil])
+  }
+  /// hand over (and clear) the ticks made on the supplements widget
+  @objc func widgetTaken(_ call: CAPPluginCall) {
+    let items = AzmShared.takenList()
+    if !items.isEmpty { AzmShared.clear(account: AzmShared.takenAccount) }
+    call.resolve(["items": items])
   }
 
   // MARK: Share / save a generated image
