@@ -459,6 +459,7 @@ button.wg-todo{cursor:pointer}.wg-todo .t{font-weight:600;font-size:14px}.wg-tod
 .wg-tip{background:#c8902a1f;border:1px solid #c8902a55;border-radius:16px;padding:12px 14px}.wg-tip p{margin:4px 0 0;font-size:13.5px}
 .live{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px}.dotlive{width:9px;height:9px;border-radius:50%;background:#2fb36b;box-shadow:0 0 0 4px #2fb36b33;flex:none}.on-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fb36b;vertical-align:middle}.re-b{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 10px;font-size:16px;cursor:pointer}
 .team{gap:10px}.tm-bar{display:flex;height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;gap:2px}.tm-bar i{display:block;height:100%;background:var(--hero-btn)}
+.nudge.done{background:none;color:var(--ok);padding:0;display:grid;text-align:end;line-height:1.3}.nudge.done span,.nudge.off{font-weight:500;color:var(--muted);font-size:12px}.nudge.off{background:none;padding:0}.nudge.bad{background:var(--danger);color:var(--surface)}.nudge:disabled{opacity:.6}button.nudge{min-height:44px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row2 [data-nz]{display:grid;align-items:center}.row2 .nudge{text-align:center}.soc-in{display:grid;gap:10px}.soc-in .soc-card{position:relative;padding:14px}.soc-in .fresh::before{content:'';position:absolute;top:12px;inset-inline-start:8px;width:7px;height:7px;border-radius:50%;background:#e5484d}.soc-ir{display:flex;gap:10px;align-items:center}.ok-t{color:var(--ok);font-weight:700}.soc-win{align-items:center;text-align:center}.soc-win .tr{font-size:42px;line-height:1}.soc-win .stk{background:#ffffff26;border-radius:12px;padding:8px 14px}.soc-win .btn{width:100%}
 .nudge{border:0;border-radius:99px;padding:6px 12px;background:var(--plate-soft);color:var(--plate);font-weight:700;font-size:13px;cursor:pointer;flex:none}.soc-row[data-act]{cursor:pointer}
 .pf-head{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}.av.xl{width:64px;height:64px;font-size:34px}.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:8px}.pf-stats div{display:flex;flex-direction:column;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 4px}.pf-stats b{font-size:20px;font-weight:800}.pf-stats span{font-size:11px;color:var(--muted)}
 .wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.wdays .wd{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:12px;color:var(--muted);font-weight:700}.wdays .wd.on{background:var(--plate);color:var(--plate-ink)}.wdays .wd.td{outline:2px solid var(--plate);outline-offset:-2px}
@@ -2657,21 +2658,30 @@ async function socLogin(u,pw){
   try{const j=await sbAuth('token?grant_type=password',{email:uMail(u.trim()),password:pw});socSaveSess(sessFrom(j))}
   catch(e){throw new Error(A_('اسم المستخدم أو كلمة المرور غلط','Wrong username or password'))}
 }
-function socLogout(){socSaveSess(null);Object.assign(SOC,{me:null,people:[],weekly:{},prev:{},feed:[],ch:[],chm:{},loaded:0})}
+function socLogout(){socSaveSess(null);Object.assign(SOC,{me:null,people:[],weekly:{},prev:{},feed:[],reacts:{},pk:[],nzS:{},ch:[],chm:{},loaded:0,newCnt:0})}
 
 async function socEvent(kind,data,uniq){
   try{await sb('events?on_conflict=user_id,uniq',{body:{user_id:SOC.sess.uid,kind,data,uniq},prefer:'resolution=ignore-duplicates,return=minimal'})}catch(e){}
 }
 
 /* stats this app computes for the board */
+/* average gain: best lift inside [a,b) against the best before a, same exercises */
+function socImprove(a,b){
+  const ws=sorted(),ids=new Set(),imp=[];ws.forEach(w=>{if(w.end>=a&&w.end<b)w.ex.forEach(e=>ids.add(e.ex))});
+  ids.forEach(id=>{if(noRM(id))return;let now=0,before=0;
+    ws.forEach(w=>w.ex.forEach(e=>{if(e.ex!==id)return;const m=Math.max(0,...e.sets.filter(isWork).map(s=>e1rm(effW(s),+s.r)));if(w.end>=a&&w.end<b)now=Math.max(now,m);else if(w.end<a)before=Math.max(before,m)}));
+    if(now>0&&before>0)imp.push((now-before)/before*100)});
+  return imp.length?Math.round(imp.reduce((x,y)=>x+y,0)/imp.length*10)/10:0}
+/* weight goal inside a challenge: share of what was left on day one, so everybody starts at 0 */
+function socWgSince(a,b){
+  const g=WG();if(!g)return 0;const all=(S.profile.bw||[]).filter(x=>x.t<b).sort((x,y)=>x.t-y.t);if(!all.length)return 0;
+  const st=wgAvgW(a)||+all[0].v,left=g.target-st;if(Math.abs(left)<0.1)return 0;
+  if(!all.some(x=>x.t>=a))return 0;
+  return Math.max(0,Math.min(100,Math.round((wgAvgW(b-1)-st)/left*100)))}
 function socWeekStats(ts){
   const w0=weekStart(ts),w1=w0+7*864e5,ws=sorted(),in_=ws.filter(w=>w.end>=w0&&w.end<w1);
   let sets=0,vol=0,prs=0;in_.forEach(w=>{vol+=wVol(w);w.ex.forEach(e=>{sets+=e.sets.filter(isWork).length;prs+=e.sets.filter(s=>s.pr).length})});
-  const imp=[];const ids=new Set();in_.forEach(w=>w.ex.forEach(e=>ids.add(e.ex)));
-  ids.forEach(id=>{if(noRM(id))return;let now=0,before=0;
-    ws.forEach(w=>w.ex.forEach(e=>{if(e.ex!==id)return;const m=Math.max(0,...e.sets.filter(isWork).map(s=>e1rm(effW(s),+s.r)));if(w.end>=w0&&w.end<w1)now=Math.max(now,m);else if(w.end<w0)before=Math.max(before,m)}));
-    if(now>0&&before>0)imp.push((now-before)/before*100)});
-  const improve=imp.length?Math.round(imp.reduce((a,b)=>a+b,0)/imp.length*10)/10:0;
+  const improve=socImprove(w0,w1);
   const wk=weekList();let streak=0;
   for(let i=wk.length-1;i>=0;i--){if(wk[i].s>w0)continue;if(wk[i].n>=goal())streak++;else if(wk[i].s<w0)break}
   return {workouts:in_.length,goal:goal(),sets,volume:Math.round(vol),prs,improve,streak};
@@ -2680,8 +2690,8 @@ function socChProgress(c){
   const a=new Date(c.starts+'T00:00:00').getTime(),b=new Date(c.ends+'T00:00:00').getTime()+864e5;
   const ws=sorted().filter(w=>w.end>=a&&w.end<b);let v=0;
   if(c.metric==='commit'){const wks=Math.max(1,Math.ceil((b-a)/(7*864e5)));return Math.min(100,Math.round(ws.length/(goal()*wks)*100))}
-  if(c.metric==='improve')return Math.round((+socWeekStats(Date.now()).improve||0)*10)/10;
-  if(c.metric==='wgoal')return wgPctAll()||0;
+  if(c.metric==='improve')return socImprove(a,b);
+  if(c.metric==='wgoal')return socWgSince(a,b);
   ws.forEach(w=>{if(c.metric==='workouts'){v++;return}w.ex.forEach(e=>{if(c.ex&&e.ex!==c.ex)return;e.sets.filter(isWork).forEach(s=>{if(c.metric==='sets')v++;else if(c.metric==='reps')v+=+s.r||0;else if(c.metric==='volume')v+=setVol(e.ex,s)})})});
   return Math.round(v);
 }
@@ -2715,7 +2725,7 @@ let pushDone=false;
 async function pushReg(){const P=natP('PushNotifications');if(!P||pushDone||!SOC.sess)return;pushDone=true;
   try{let p=await P.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await P.requestPermissions();if(p.receive!=='granted')return;
     await P.addListener('registration',tk=>{rpc('set_push_token',{p_token:tk.value}).catch(()=>{})});
-    await P.addListener('pushNotificationActionPerformed',()=>{tab='soc';render(true)});
+    await P.addListener('pushNotificationActionPerformed',()=>{tab='soc';SOC.seg='feed';render(true);socLoad(true)});
     await P.register()}catch(e){}}
 async function socLoad(force){
   if(!socOn()||!SOC.sess||SOC.busy)return;if(!force&&Date.now()-SOC.loaded<20000)return;
@@ -2727,7 +2737,7 @@ async function socLoad(force){
     pushReg();
     SOC.people=await rpc('my_people')||[];
     const fr=SOC.people.filter(p=>p.status==='accepted').map(p=>p.id),ids=[uid,...fr],inl='('+ids.join(',')+')';
-    await socExtLoad(ids);
+    await socExtLoad(ids);await socPkLoad();
     const wk=wkKey(Date.now()),pw=wkKey(weekStart(Date.now())-3*864e5);
     const wrows=await sb('weekly?user_id=in.'+inl+'&week=in.('+wk+','+pw+')&select=*')||[];
     SOC.weekly={};SOC.prev={};wrows.forEach(r=>{(r.week===wk?SOC.weekly:SOC.prev)[r.user_id]=r});
@@ -2739,8 +2749,9 @@ async function socLoad(force){
     SOC.extra={};if(others.size){const ps=await sb('profiles?id=in.('+[...others].join(',')+')&select=id,name,emoji,username')||[];ps.forEach(p=>SOC.extra[p.id]=p)}
     SOC.loaded=Date.now();
     const seen=S.profile.socSeen||0;const fresh=SOC.feed.filter(e=>e.user_id!==uid&&new Date(e.created_at).getTime()>seen);
-    SOC.newCnt=fresh.length;
-    if(fresh.length&&tab!=='soc'){const e=fresh[0];toast(socLine(e,true).replace(/<[^>]+>/g,''))}
+    if(tab==='soc'&&SOC.seg==='feed')socInOpen();SOC.newCnt=socInNew();
+    const ask1=socInbox().find(x=>x.k==='ask'&&socInFresh(x)&&x.t>(SOC.askT||0));if(ask1){SOC.askT=ask1.t;if(tab!=='soc'||SOC.seg!=='feed')toast(A_(`${socWho(ask1.id).name} يسألك: وينك؟ 👀`,`${socWho(ask1.id).name}: where are you? 👀`))}
+    if(!ask1&&fresh.length&&tab!=='soc'){S.profile.socSeen=Date.now();saveProfile();const e=fresh[0];toast(socLine(e,true).replace(/<[^>]+>/g,''))}
   }catch(e){SOC.err=e.message==='signed_out'?'':(e.message||'error')}
   SOC.busy=false;socRe();
 }
@@ -2777,30 +2788,31 @@ function vSoc(){
   if(!SOC.sess)return head+socAuthHtml();
   if(!SOC.me){if(!SOC.busy&&!SOC.loaded)setTimeout(()=>socLoad(true),0);return head+(SOC.err?`<p class="muted">${esc(SOC.err)}</p><button class="btn" data-act="soc-reload">${A_('إعادة المحاولة','Retry')}</button>`:`<p class="muted">${A_('جاري التحميل…','Loading…')}</p>`)}
   setTimeout(()=>socLoad(false),0);
-  if(SOC.seg==='feed'&&SOC.newCnt){S.profile.socSeen=Date.now();SOC.newCnt=0;saveProfile()}
+  if(SOC.seg==='feed'){if(!SOC.inOn)socInOpen()}else SOC.inOn=false;
   const inc=SOC.people.filter(p=>p.status==='pending'&&p.incoming),out=SOC.people.filter(p=>p.status==='pending'&&!p.incoming),fr=SOC.people.filter(p=>p.status==='accepted');
-  const seg=[['board',A_('الأسبوع','This week')],['feed',A_('النشاط','Activity')+(SOC.newCnt?` <span class="pill">${SOC.newCnt}</span>`:'')],['ch',A_('التحديات','Challenges')],['crew',A_('أصحابي','Friends')+(inc.length?` <span class="pill">${inc.length}</span>`:'')]];
+  const seg=[['board',A_('الأسبوع','This week')],['feed',A_('وصلك','Inbox')+(SOC.newCnt?` <span class="pill">${SOC.newCnt}</span>`:'')],['ch',A_('التحديات','Challenges')],['crew',A_('أصحابي','Friends')+(inc.length?` <span class="pill">${inc.length}</span>`:'')]];
   let body='';
   if(SOC.seg==='board'){
     if(!fr.length)body=socInviteHtml(true);
     else{const r=socRank(SOC.weekly,socBoard),fx=BOARD.find(b=>b[0]===socBoard)[3];
       body=`${socLiveHtml()}${socTeamHtml()}${socChHero()}${socLastWinner()}<section class="card lb"><div class="sec-head"><h3>${A_('ترتيب الأسبوع','This week')}</h3></div><div class="chips">${BOARD.map(b=>`<button data-act="soc-board" data-v="${b[0]}" aria-pressed="${socBoard===b[0]}">${b[1]}</button>`).join('')}</div>
-      <div class="lb-list">${r.map((x,i)=>{const p=socWho(x.id);const mine=x.id===SOC.me.id,nz=!mine&&!(+x.r.workouts)&&SOC.v2&&!(SOC.ext[x.id]||{}).no_nudge;return `<div class="item soc-row ${mine?'me':''}" ${mine?'':`data-act="soc-friend" data-id="${x.id}" role="button" tabindex="0"`}><span class="rk num ${i===0&&x.v>0?'rk1':''}">${i+1}</span><span class="av">${esc(p.emoji)}</span><div class="grow"><div class="t">${esc(p.name)}${x.id===SOC.me.id?` <span class="muted small">(${A_('أنت','you')})</span>`:''}</div><div class="muted small">${A_(`${x.r.workouts} من ${x.r.goal} تمارين`,`${x.r.workouts} of ${x.r.goal} workouts`)}</div></div>${nz?`<button class="nudge" data-act="soc-nudge" data-id="${x.id}">👊 ${A_('نكزة','Nudge')}</button>`:`<b class="num" dir="ltr">${fx(x.v)}</b>`}</div>`}).join('')}</div></section>${socFeedPeek()}
+      <div class="lb-list">${r.map((x,i)=>{const p=socWho(x.id);const mine=x.id===SOC.me.id,nz=!mine&&!(+x.r.workouts)&&SOC.v2;return `<div class="item soc-row ${mine?'me':''}" ${mine?'':`data-act="soc-friend" data-id="${x.id}" role="button" tabindex="0"`}><span class="rk num ${i===0&&x.v>0?'rk1':''}">${i+1}</span><span class="av">${esc(p.emoji)}</span><div class="grow"><div class="t">${esc(p.name)}${x.id===SOC.me.id?` <span class="muted small">(${A_('أنت','you')})</span>`:''}</div><div class="muted small">${A_(`${x.r.workouts} من ${x.r.goal} تمارين`,`${x.r.workouts} of ${x.r.goal} workouts`)}</div></div>${nz?`<span data-nz="${x.id}">${socNz(x.id)}</span>`:`<b class="num" dir="ltr">${fx(x.v)}</b>`}</div>`}).join('')}</div></section>${socFeedPeek()}
       <p class="muted small" style="margin:0">${A_('التحسّن يقارن أفضل أداء هالأسبوع بأفضل أداء قبله في نفس التمارين، فالمقارنة عادلة مهما كان وزنك.','Improvement compares this week\'s best lifts to your previous bests, so it\'s fair at any strength level.')}</p>`}
   }else if(SOC.seg==='feed'){
-    body=SOC.feed.length?`<div class="list">${SOC.feed.map(e=>{const p=socWho(e.user_id),rs=SOC.reacts[e.id]||[],mine=rs.find(x=>x.user_id===SOC.me.id);
+    body=socInboxHtml()+(SOC.feed.length?`<h3>${A_('نشاط الشلة','Crew activity')}</h3><div class="list">${SOC.feed.map(e=>{const p=socWho(e.user_id),rs=SOC.reacts[e.id]||[],mine=rs.find(x=>x.user_id===SOC.me.id);
       const cnt={};rs.forEach(x=>cnt[x.emoji]=(cnt[x.emoji]||0)+1);
-      return `<div class="item soc-ev"><span class="av">${esc(p.emoji)}</span><div class="grow"><div><b>${esc(p.name)}</b> ${socLine(e,false)}</div><div class="soc-re"><span class="muted small">${ago(e.created_at)}</span>${e.user_id===SOC.me.id?Object.entries(cnt).map(([k,v])=>`<span class="re on">${k} ${v}</span>`).join(''):['🔥','💪','👏'].map(k=>`<button class="re ${mine&&mine.emoji===k?'on':''}" data-act="soc-react" data-id="${e.id}" data-v="${k}">${k}${cnt[k]?' '+cnt[k]:''}</button>`).join('')}</div></div></div>`}).join('')}</div>`:`<p class="muted">${A_('ما فيه نشاط للحين.','No activity yet.')}</p>`;
+      return `<div class="item soc-ev"><span class="av">${esc(p.emoji)}</span><div class="grow"><div><b>${esc(p.name)}</b> ${socLine(e,false)}</div><div class="soc-re"><span class="muted small">${ago(e.created_at)}</span>${e.user_id===SOC.me.id?Object.entries(cnt).map(([k,v])=>`<span class="re on">${k} ${v}</span>`).join(''):['🔥','💪','👏'].map(k=>`<button class="re ${mine&&mine.emoji===k?'on':''}" data-act="soc-react" data-id="${e.id}" data-v="${k}">${k}${cnt[k]?' '+cnt[k]:''}</button>`).join('')}</div></div></div>`}).join('')}</div>`:'');
   }else if(SOC.seg==='ch'){
     const today=dKey(Date.now());
-    body=`<button class="btn primary" data-act="soc-ch-new">${A_('+ تحدي جديد','+ New challenge')}</button>`+(SOC.ch.length?SOC.ch.map(c=>{const ms=(SOC.chm[c.id]||[]).slice().sort((a,b)=>b.progress-a.progress),inC=ms.some(m=>m.user_id===SOC.me.id),mx=Math.max(c.target||0,...ms.map(m=>+m.progress),1),over=c.ends<today;
+    const chs=SOC.ch.filter(c=>!socChNo(c)).sort((a,b)=>(a.ends<today)-(b.ends<today));
+    body=`<button class="btn primary" data-act="soc-ch-new">${A_('+ تحدي جديد','+ New challenge')}</button>`+(chs.length?chs.map(c=>{if(c.kind==='duel'&&c.ends<today){const w=socWinHtml(c);if(w)return w}const ms=(SOC.chm[c.id]||[]).slice().sort((a,b)=>b.progress-a.progress),inC=ms.some(m=>m.user_id===SOC.me.id),mx=Math.max(c.target||0,...ms.map(m=>+m.progress),1),over=c.ends<today;
       const unit={workouts:A_('تمرين','workouts'),sets:A_('مجموعة','sets'),reps:A_('عدة','reps'),volume:A_('كجم','kg'),commit:'٪',improve:'٪',wgoal:'٪'}[c.metric];
-      const left=Math.round((new Date(c.ends+'T23:59:59')-Date.now())/864e5);
-      const du=c.kind==='duel';
+      const left=Math.max(0,Math.round((new Date(c.ends+'T23:59:59')-Date.now())/864e5));
+      const du=c.kind==='duel',wait=du&&c.creator===SOC.me.id&&ms.length<2&&!over;
       return `<section class="soc-card"><div class="sec-head"><h3>${du?'⚔️ ':''}${esc(c.title)}</h3><span class="muted small">${over?A_('انتهى','Ended'):A_(`باقي ${left} يوم`,`${left} days left`)}</span></div>
-      <div class="muted small">${c.target?A_(`الهدف: ${fmt(c.target)} ${unit}`,`Goal: ${fmt(c.target)} ${unit}`):A_(`الأكثر ${unit} يفوز`,`Most ${unit} wins`)}${c.ex?' · '+esc(exName(c.ex)):''}${du&&c.stake?' · 🎲 '+esc(c.stake):''}</div>
+      <div class="muted small">${c.target?A_(`الهدف: ${fmt(c.target)} ${unit}`,`Goal: ${fmt(c.target)} ${unit}`):({commit:A_('الأكثر التزامًا يفوز','Most consistent wins'),improve:A_('الأكثر تحسّنًا يفوز','Most improved wins'),wgoal:A_('الأكثر تقدّمًا لهدفه يفوز','Most progress to their goal wins')}[c.metric]||A_(`الأكثر ${unit} يفوز`,`Most ${unit} wins`))}${c.ex?' · '+esc(exName(c.ex)):''}${du&&c.stake?' · 🎲 '+esc(c.stake):''}</div>${c.metric==='wgoal'||c.metric==='improve'?`<div class="muted small">${A_('الكل بدأ من صفر أول يوم','Everyone started at zero on day one')}</div>`:''}${wait?`<div class="small">${c.declined_at?A_('رفض التحدي','Declined'):A_('بانتظار موافقته','Waiting for an answer')}</div>`:''}
       ${ms.map((m,i)=>{const p=socWho(m.user_id);return `<div class="soc-bar"><span class="av sm">${esc(p.emoji)}</span><div class="grow"><div class="small">${esc(p.name)} ${over&&i===0&&m.progress>0?'👑':''}${c.target&&m.progress>=c.target?' ✅':''}</div><div class="bar"><b style="width:${Math.min(100,Math.round(m.progress/mx*100))}%"></b></div></div><span class="num small" dir="ltr">${fmt(m.progress)}</span></div>`}).join('')}
-      ${inC?(c.creator===SOC.me.id&&!over?`<button class="link small" data-act="soc-ch-del" data-id="${c.id}">${A_('حذف التحدي','Delete challenge')}</button>`:''):`<button class="btn ${du?'primary':''}" data-act="soc-ch-join" data-id="${c.id}">${du?A_('اقبل التحدي ⚔️','Accept ⚔️'):A_('انضم للتحدي','Join challenge')}</button>`}</section>`}).join(''):`<p class="muted">${A_('ما فيه تحديات. سوّ واحد وأرسله لأصحابك.','No challenges yet. Start one for your friends.')}</p>`);
+      ${inC?(c.creator===SOC.me.id&&!over?`<button class="link small" data-act="soc-ch-del" data-id="${c.id}">${A_('حذف التحدي','Delete challenge')}</button>`:''):over?'':du?socDuelBtns(c.id):`<button class="btn" data-act="soc-ch-join" data-id="${c.id}">${A_('انضم للتحدي','Join challenge')}</button>`}</section>`}).join(''):`<p class="muted">${A_('ما فيه تحديات. سوّ واحد وأرسله لأصحابك.','No challenges yet. Start one for your friends.')}</p>`);
   }else{
     body=`${inc.length?`<h3>${A_('طلبات صداقة','Friend requests')}</h3><div class="list">${inc.map(p=>`<div class="item"><span class="av">${esc(p.emoji)}</span><div class="grow"><div class="t">${esc(p.name)}</div><div class="muted small" dir="ltr">@${esc(p.username)}</div></div><button class="btn primary sm" data-act="soc-ans" data-id="${p.id}" data-v="1">${A_('قبول','Accept')}</button><button class="btn sm" data-act="soc-ans" data-id="${p.id}" data-v="0">${A_('رفض','Decline')}</button></div>`).join('')}</div>`:''}
     ${socInviteHtml(false)}
@@ -2810,7 +2822,7 @@ function vSoc(){
       <div class="row"><input class="field" id="soc-name" value="${esc(SOC.me.name)}" maxlength="30"><input class="field" id="soc-emoji" value="${esc(SOC.me.emoji)}" maxlength="4" style="max-width:70px;text-align:center"></div>
       <label class="tgl"><input type="checkbox" id="soc-share" ${SOC.me.share_weights!==false?'checked':''}> ${A_('أظهر الأوزان في أرقامي القياسية','Show weights on my PRs')}</label>
       ${SOC.v2?`<label class="tgl"><input type="checkbox" id="soc-live" ${(S.profile.settings||{}).liveShare!==false?'checked':''}> ${A_('أظهر لأصحابي إني «أتمرن الحين»','Show friends when I\'m training')}</label>
-      <label class="tgl"><input type="checkbox" id="soc-nudges" ${(S.profile.settings||{}).nudges!==false?'checked':''}> ${A_('استقبل النكزات من أصحابي','Allow nudges from friends')}</label>
+      <label class="tgl"><input type="checkbox" id="soc-nudges" ${(S.profile.settings||{}).nudges!==false?'checked':''}> ${A_('استقبل «وينك؟» من أصحابي','Let friends ask “where are you?”')}</label>
       <label class="tgl"><input type="checkbox" id="soc-goals" ${(S.profile.settings||{}).shareGoals?'checked':''}> ${A_('شارك أهدافي (النسبة بس، وزني ما يبين)','Share my goals (percent only, never my weight)')}</label>`:''}
       <div class="row"><button class="btn" data-act="soc-me-save">${A_('حفظ','Save')}</button><button class="btn" data-act="soc-logout">${A_('تسجيل خروج','Sign out')}</button></div>
       <div class="soc-bk"><div class="grow"><div class="t">${A_('النسخة الاحتياطية','Backup')}</div><div class="muted small">${SOC.bkAt?A_('آخر حفظ: ','Last saved: ')+ago(SOC.bkAt):A_('ما انحفظت للحين','Not saved yet')} · ${A_('تنحفظ تلقائيًا بعد كل تمرين (بدون الصور)','Saved automatically after each workout (photos not included)')}</div></div></div>
@@ -2865,7 +2877,7 @@ async function socAct(b,act){
   case 'soc-auth':{const u=$('#soc-u').value,p=$('#soc-p').value,n=$('#soc-n')?.value||'';SOC.busy=true;SOC.err='';render(true);
     try{SOC.mode==='signup'?await socSignup(u,n,p):await socLogin(u,p);SOC.busy=false;await socLoad(true);await socPush();await socBackupCheck();toast(A_('أهلًا في الشلة 👋','Welcome to the crew 👋'))}catch(e){SOC.busy=false;SOC.err=e.message;render(true)}break}
   case 'soc-reload':socLoad(true);break;
-  case 'soc-seg':SOC.seg=b.dataset.v;render(true);break;
+  case 'soc-seg':if(b.dataset.v==='feed'&&SOC.me)socInOpen();SOC.seg=b.dataset.v;render(true);break;
   case 'soc-board':socBoard=b.dataset.v;render(true);break;
   case 'soc-share':{const txt=A_(`ضيفني في عزم 💪 كودي: ${SOC.me.code}\nhttps://mesharimax78.github.io/azm/#add=${SOC.me.code}`,`Add me on Azm 💪 My code: ${SOC.me.code}\nhttps://mesharimax78.github.io/azm/#add=${SOC.me.code}`);
     try{if(navigator.share){await navigator.share({text:txt});break}}catch(e){if(e&&e.name==='AbortError')break}
@@ -2893,23 +2905,31 @@ async function socAct(b,act){
   case 'soc-logout':if(await ask(A_('تسجّل خروج من الشلة؟','Sign out?'),A_('خروج','Sign out'),true)){socLogout();render(true)}break;
   case 'soc-ch-new':socChNew();break;
   case 'soc-friend':socFriendSheet(b.dataset.id);break;
-  case 'soc-cheer':case 'soc-nudge':{const k=act==='soc-cheer'?'cheer':'nudge',p=socWho(b.dataset.id);
-    try{await sb('pokes',{body:{from_id:SOC.me.id,to_id:b.dataset.id,kind:k},prefer:'return=minimal'});toast(k==='cheer'?A_(`شجّعت ${p.name} 💪`,`Cheered ${p.name} 💪`):A_(`نكزت ${p.name} 👊`,`Nudged ${p.name} 👊`))}
-    catch(e){toast(k==='cheer'?A_('شجّعته اليوم من قبل 💪','Already cheered today'):A_('نكزته اليوم من قبل، جرّب بكرة','Already nudged today'))}break}
+  case 'soc-nudge':await socAsk(b.dataset.id);break;
+  case 'soc-cheer':{const p=socWho(b.dataset.id);b.disabled=true;
+    try{await sb('pokes',{body:{from_id:SOC.me.id,to_id:p.id,kind:'cheer'},prefer:'return=minimal'});toast(A_(`شجّعت ${p.name} 💪`,`Cheered ${p.name} 💪`))}
+    catch(e){b.disabled=false;toast(e.code==='23505'?A_('شجّعته اليوم من قبل 💪','Already cheered today 💪'):A_('ما وصل تشجيعك، جرّب مرة ثانية','That didn’t go through, try again'))}break}
+  case 'soc-re':{const k=(SOC.pk||[]).find(x=>String(x.id)===b.dataset.id),v=b.dataset.v;if(!k)break;b.disabled=true;
+    if('reply' in k){await sb('pokes?id=eq.'+k.id,{method:'PATCH',body:{reply:v,reply_at:new Date().toISOString()},prefer:'return=minimal'});k.reply=v}
+    if(v==='back'){if(!await socAsk(k.from_id,true)&&!('reply' in k)){render(true);break}}else toast(A_('وصل ردك ✓','Reply sent ✓'));
+    (S.profile.socRe=S.profile.socRe||{})[k.id]=v;saveProfile();render(true);break}
+  case 'soc-ch-no':{const c=SOC.ch.find(x=>x.id===b.dataset.id);if(!c)break;b.disabled=true;
+    if('declined_at' in c)await sb('challenges?id=eq.'+c.id,{method:'PATCH',body:{declined_at:new Date().toISOString()},prefer:'return=minimal'});
+    (S.profile.chNo=S.profile.chNo||{})[c.id]=Date.now();saveProfile();render(true);toast(A_('رفضت التحدي','Challenge declined'));break}
   case 'soc-duel':socDuelSheet(b.dataset.id);break;
   case 'soc-du-m':duelM=b.dataset.v;$('#du-m').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#du-ex').hidden=duelM!=='volume';break;
   case 'soc-du-d':duelD=+b.dataset.v;$('#du-d').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));break;
   case 'soc-du-go':{const id=b.dataset.id,p=socWho(id),ex=$('#du-ex').value||null;if(duelM==='volume'&&!ex){toast(A_('اختر التمرين','Pick the exercise'));break}
     const st=dKey(Date.now()),en=dKey(Date.now()+(duelD-1)*864e5),stake=($('#du-s').value||'').trim().slice(0,60)||null;
     const [c]=await sb('challenges',{body:{creator:SOC.me.id,title:`${SOC.me.name} × ${p.name}`,metric:duelM,ex:duelM==='volume'?ex:null,target:null,starts:st,ends:en,kind:'duel',invitee:id,stake},prefer:'return=representation'});
-    await sb('challenge_members',{body:{challenge_id:c.id,user_id:SOC.me.id,progress:socChProgress(c)},prefer:'return=minimal'});
+    await socChJoinNew(c);
     closeSheet();SOC.seg='ch';await socLoad(true);toast(A_(`أرسلت التحدي لـ ${p.name} ⚔️`,`Challenge sent to ${p.name} ⚔️`));break}
   case 'ch-dur':$('#ch-d').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));break;
   case 'soc-ch-create':{const ti=$('#ch-t').value.trim(),m=$('#ch-m').value,ex=$('#ch-ex').value||null,g=+$('#ch-g').value||null,d=+($('#ch-d [aria-pressed="true"]')?.dataset.v||7);
     if(!ti){toast(A_('اكتب اسم التحدي','Name the challenge'));break}if((m==='reps'||m==='volume')&&!ex){toast(A_('اختر التمرين','Pick the exercise'));break}
     const st=dKey(Date.now()),en=dKey(Date.now()+(d-1)*864e5);
     const [c]=await sb('challenges',{body:{creator:SOC.me.id,title:ti,metric:m,ex:(m==='reps'||m==='volume')?ex:null,target:g,starts:st,ends:en},prefer:'return=representation'});
-    await sb('challenge_members',{body:{challenge_id:c.id,user_id:SOC.me.id,progress:socChProgress(c)},prefer:'return=minimal'});
+    await socChJoinNew(c);
     closeSheet();SOC.seg='ch';await socLoad(true);toast(A_('بدأ التحدي 🏁 أصحابك يقدرون ينضمون','Challenge started 🏁'));break}
   case 'soc-ch-join':{const c=SOC.ch.find(x=>x.id===b.dataset.id);await sb('challenge_members',{body:{challenge_id:c.id,user_id:SOC.me.id,progress:socChProgress(c)},prefer:'return=minimal'});await socLoad(true);break}
   case 'soc-ch-del':if(await ask(A_('تحذف التحدي؟','Delete this challenge?'),A_('حذف','Delete'),true)){await sb('challenges?id=eq.'+b.dataset.id,{method:'DELETE'});await socLoad(true)}break;
@@ -3244,6 +3264,56 @@ function socTeamHtml(){const ids=[SOC.me.id,...socFr().map(p=>p.id)];if(ids.leng
   return `<section class="next team"><div class="kc-top"><div><div class="eyebrow">${A_('هدف الشلة هالأسبوع','Crew goal this week')}</div><b class="ch-t">${A_(`${tot} تمرين مع بعض`,`${tot} workouts together`)}</b></div><span class="ch-ic">${I.flame}</span></div>
   <div class="tm-bar">${parts.map((d,i)=>d?`<i style="width:${d/tot*100}%;opacity:${1-i*0.12}"></i>`:'').join('')}</div>
   <span class="small num" style="opacity:.92">${left?A_(`${done} من ${tot} · باقي ${left} والشلة كلها تكمّل الهدف 🏅`,`${done} of ${tot} · ${left} to go together 🏅`):A_('كمّلتوا هدف الشلة 🏅','Crew goal done 🏅')}</span></section>`}
+/* "where are you?": my question to a friend, its state, and the inbox */
+SOC.pk=[];SOC.nzS={};
+async function socPkLoad(){try{const u=SOC.sess.uid;SOC.pk=await sb('pokes?or=(from_id.eq.'+u+',to_id.eq.'+u+')&created_at=gte.'+new Date(Date.now()-14*864e5).toISOString()+'&order=created_at.desc&limit=80&select=*')||[]}catch(e){SOC.pk=[]}}
+const socT=x=>new Date(x).getTime();
+/* the server keeps one per friend per UTC day */
+const socAsked=id=>(SOC.pk||[]).find(k=>k.kind==='nudge'&&k.to_id===id&&k.from_id===SOC.me.id&&k.day===new Date().toISOString().slice(0,10));
+const socWorked=k=>(SOC.feed||[]).filter(e=>e.user_id===k.to_id&&e.kind==='workout'&&socT(e.created_at)>socT(k.created_at)&&socT(e.created_at)-socT(k.created_at)<2*864e5).pop();
+function socNz(id){
+  if((SOC.ext[id]||{}).no_nudge)return `<span class="nudge off">${A_('موقف «وينك؟»','Not taking these')}</span>`;
+  const st=SOC.nzS[id],k=socAsked(id);
+  if(st==='wait')return `<button class="nudge" disabled>${A_('جاري الإرسال…','Sending…')}</button>`;
+  if(k)return `<span class="nudge done"><b>${socWorked(k)?A_('تمرّن 🔥','Trained 🔥'):k.reply?A_('رد عليك','Replied'):k.seen_at?A_('شافها 👀','Seen 👀'):A_('انرسلت ✓','Sent ✓')}</b><span>${A_('ترجع بكرة','Again tomorrow')}</span></span>`;
+  if(st==='bad')return `<button class="nudge bad" data-act="soc-nudge" data-id="${id}">${A_('أعد المحاولة','Try again')}</button>`;
+  return `<button class="nudge" data-act="soc-nudge" data-id="${id}">👀 ${A_('وينك؟','Where are you?')}</button>`}
+function socNzSet(id,v){SOC.nzS[id]=v;document.querySelectorAll('[data-nz="'+id+'"]').forEach(el=>{el.innerHTML=socNz(id)})}
+async function socAsk(id,quiet){const p=socWho(id);if(SOC.nzS[id]==='wait')return;
+  if(socAsked(id)){if(quiet)toast(A_('سألته اليوم من قبل','You already asked today'));return true}
+  socNzSet(id,'wait');
+  try{const [k]=await sb('pokes',{body:{from_id:SOC.me.id,to_id:id,kind:'nudge'},prefer:'return=representation'})||[];if(k)SOC.pk.unshift(k);socNzSet(id,'');toast(A_(`انرسلت «وينك؟» لـ ${p.name} 👀`,`Asked ${p.name} 👀`));return true}
+  catch(e){
+    if(e.code==='23505'){await socPkLoad();socNzSet(id,'');toast(A_('سألته اليوم من قبل، ترجع بكرة','You already asked today'));return true}
+    if(e.message==='signed_out'){socNzSet(id,'');throw e}
+    socNzSet(id,'bad');toast(e.code==='42501'?A_(`${p.name} ما يستقبلها الحين`,`${p.name} isn't taking these`):A_('ما انرسلت، تأكد من النت وجرّب','Not sent. Check your connection and try again'))}}
+const socChNo=c=>!!((S.profile.chNo||{})[c.id])||!!(c.declined_at&&c.creator!==SOC.me.id);
+const socInvite=c=>c.kind==='duel'&&c.invitee===SOC.me.id&&c.ends>=dKey(Date.now())&&!socChNo(c)&&!(SOC.chm[c.id]||[]).some(m=>m.user_id===SOC.me.id);
+function socInbox(){if(!SOC.me)return [];const me=SOC.me.id,out=[];
+  (SOC.pk||[]).forEach(k=>{if(k.to_id===me){out.push({t:socT(k.created_at),id:k.from_id,k:k.kind==='nudge'?'ask':'cheer',pk:k});return}
+    if(k.reply)out.push({t:socT(k.reply_at||k.created_at),id:k.to_id,k:'reply',pk:k});
+    if(k.kind==='nudge'){const w=socWorked(k);if(w)out.push({t:socT(w.created_at),id:k.to_id,k:'worked'})}});
+  (SOC.feed||[]).filter(e=>e.user_id===me).forEach(e=>(SOC.reacts[e.id]||[]).forEach(x=>{if(x.user_id!==me)out.push({t:socT(x.created_at||e.created_at),id:x.user_id,k:'react',e,em:x.emoji})}));
+  (SOC.ch||[]).forEach(c=>{if(socInvite(c))out.push({t:socT(c.created_at),id:c.creator,k:'duel',c});else if(c.kind==='duel'&&c.creator===me&&c.declined_at)out.push({t:socT(c.declined_at),id:c.invitee,k:'no'})});
+  return out.sort((a,b)=>b.t-a.t).slice(0,30)}
+const socInAt=()=>S.profile.socIn||Date.now()-3*864e5;
+const socInFresh=x=>x.t>socInAt();
+const socInNew=()=>socInbox().filter(socInFresh).length;
+function socInOpen(){if(!SOC.inOn)SOC.inPrev=socInAt();SOC.inOn=true;SOC.newCnt=0;S.profile.socIn=S.profile.socSeen=Date.now();saveProfile();
+  if((SOC.pk||[]).some(k=>k.to_id===SOC.me.id&&'seen_at' in k&&!k.seen_at)){const n=new Date().toISOString();SOC.pk.forEach(k=>{if(k.to_id===SOC.me.id)k.seen_at=k.seen_at||n});sb('pokes?to_id=eq.'+SOC.me.id+'&seen_at=is.null',{method:'PATCH',body:{seen_at:n},prefer:'return=minimal'}).catch(()=>{})}}
+const socDuelBtns=id=>`<div class="row"><button class="btn primary" data-act="soc-ch-join" data-id="${id}">${A_('اقبل ⚔️','Accept ⚔️')}</button><button class="btn" data-act="soc-ch-no" data-id="${id}">${A_('ارفض','Decline')}</button></div>`;
+function socInboxHtml(){const L_=socInbox();
+  if(!L_.length)return `<p class="muted">${A_('ما وصلك شي للحين. اسأل أصحابك «وينك؟» وحرّك الشلة.','Nothing yet. Ask a friend where they are.')}</p>`;
+  return `<div class="soc-in">${L_.map(x=>{const p=socWho(x.id),re=x.pk&&(x.pk.reply||(S.profile.socRe||{})[x.pk.id]);
+    const line={ask:A_('يسألك: وينك؟ 👀','asks: where are you? 👀'),cheer:A_('شجّعك وأنت تتمرن 💪','cheered you on 💪'),reply:x.k==='reply'?(x.pk.reply==='back'?A_('رد عليك: وينك أنت؟ 👀','replied: where are YOU? 👀'):A_('رد عليك: جاي أتمرن 💪','replied: on my way 💪')):'',worked:A_('تمرّن بعد ما سألته 🔥','trained after you asked 🔥'),react:x.k==='react'?`${A_('تفاعل','reacted')} ${esc(x.em)} · ${socLine(x.e,false)}`:'',duel:x.k==='duel'?`${A_('يتحداك واحد ضد واحد ⚔️','challenged you ⚔️')}${x.c.stake?' · 🎲 '+esc(x.c.stake):''}`:'',no:A_('رفض تحديك','declined your challenge')}[x.k];
+    const fresh=x.t>(SOC.inPrev||0),canGo=x.k==='ask'&&'reply' in x.pk;
+    return `<div class="soc-card ${fresh?'fresh':''}"><div class="soc-ir"><span class="av">${esc(p.emoji)}</span><div class="grow"><div><b>${esc(p.name)}</b> ${line}</div><div class="muted small">${ago(x.t)}</div></div></div>
+    ${x.k==='ask'?(re?`<div class="small ok-t">${re==='back'?A_('رديت: وينك أنت؟ 👀','You replied: where are YOU? 👀'):A_('رديت: جاي أتمرن 💪','You replied: on my way 💪')}</div>`:Date.now()-x.t<2*864e5?`<div class="row">${canGo?`<button class="btn primary" data-act="soc-re" data-id="${x.pk.id}" data-v="go">${A_('جاي أتمرن 💪','On my way 💪')}</button>`:''}<button class="btn" data-act="soc-re" data-id="${x.pk.id}" data-v="back">${A_('وينك أنت؟ 👀','Where are YOU? 👀')}</button></div>`:''):x.k==='duel'?socDuelBtns(x.c.id):''}</div>`}).join('')}</div>`}
+async function socChJoinNew(c){try{await sb('challenge_members',{body:{challenge_id:c.id,user_id:SOC.me.id,progress:socChProgress(c)},prefer:'return=minimal'})}catch(e){try{await sb('challenges?id=eq.'+c.id,{method:'DELETE'})}catch(_){}throw e}}
+/* a finished 1v1 */
+function socWinHtml(c){const ms=(SOC.chm[c.id]||[]).slice().sort((a,b)=>b.progress-a.progress);if(ms.length<2||!ms.some(m=>m.user_id===SOC.me.id))return '';
+  const [w,l]=ms,un=['commit','improve','wgoal'].includes(c.metric)?'%':'',n=m=>`<b dir="ltr">${fmt(m.progress)}${un}</b>`,tie=+w.progress===+l.progress,iWon=w.user_id===SOC.me.id,ot=ms.find(m=>m.user_id!==SOC.me.id).user_id;
+  return `<section class="next soc-win"><span class="tr">${tie?'🤝':iWon?'🏆':'💪'}</span><b class="ch-t">${tie?A_('تعادلتوا','It’s a tie'):iWon?A_(`فزت على ${esc(socWho(ot).name)}`,`You beat ${esc(socWho(ot).name)}`):A_(`فاز ${esc(socWho(ot).name)}`,`${esc(socWho(ot).name)} won`)}</b><span>${n(w)} ${A_('ضد','vs')} ${n(l)}${c.ex?' · '+esc(exName(c.ex)):''}</span>${c.stake&&!tie?`<span class="stk">${iWon?A_(`على ${esc(socWho(ot).name)}: `,`${esc(socWho(ot).name)} owes: `):A_('عليك: ','You owe: ')}${esc(c.stake)}</span>`:''}<button class="btn primary" data-act="soc-duel" data-id="${ot}">${A_('أعد التحدي','Rematch')}</button></section>`}
 /* friend page */
 function socFriendSheet(id){const p=socWho(id),x=SOC.ext[id]||{},st=x.stats||{},r=SOC.weekly[id]||{workouts:0,goal:3,streak:0},wk=wkKey(Date.now());
   const days=st.wk===wk&&st.days?st.days:[0,0,0,0,0,0,0],DN=lang()==='en'?['Sa','Su','Mo','Tu','We','Th','Fr']:['س','أ','ن','ث','ر','خ','ج'];
@@ -3257,7 +3327,7 @@ function socFriendSheet(id){const p=socWho(id),x=SOC.ext[id]||{},st=x.stats||{},
   <section class="card" style="cursor:default"><div class="sec-head" style="margin-bottom:8px"><h3>${A_('أسبوعه','This week')}</h3><span class="muted small">${A_(`${r.workouts} من ${r.goal}`,`${r.workouts} of ${r.goal}`)}</span></div><div class="wdays">${days.map((d,i)=>`<span class="wd ${d?'on':''} ${i===td?'td':''}">${lbl(i)}</span>`).join('')}</div></section>
   ${goals.length?`<section class="card" style="cursor:default"><div class="sec-head" style="margin-bottom:8px"><h3>${A_('أهدافه','Goals')}</h3><span class="muted small">${A_('شاركها باختياره','shared by them')}</span></div>${goals.map(g=>`<div class="sg-goal"><div class="grow"><div class="t">${g.t==='w'?(g.dir==='loss'?A_('🎯 هدف الوزن (نزول)','🎯 Weight goal (loss)'):A_('🎯 هدف الوزن (زيادة)','🎯 Weight goal (gain)')):`🏋️ ${esc(exName(g.ex))} ${fmt(g.target)} ${g.kind==='reps'?A_('عدّة','reps'):A_('كجم','kg')}`}</div><div class="bar"><b style="width:${g.pct||0}%"></b></div></div><span class="num">${g.pct||0}٪</span></div>`).join('')}</section>`:''}
   ${prs.length?`<section class="card" style="cursor:default"><div class="sec-head" style="margin-bottom:6px"><h3>${A_('آخر أرقامه القياسية','Latest PRs')}</h3></div>${prs.map(e=>`<div class="soc-ev2"><span>🔥</span><div class="grow small">${esc(exName((e.data||{}).ex))}${(e.data||{}).w!=null?` <b dir="ltr">${fmt(e.data.w)}×${e.data.r}</b>`:''}<div class="muted">${ago(e.created_at)}</div></div></div>`).join('')}</section>`:''}
-  <div class="row2"><button class="btn primary" data-act="soc-duel" data-id="${id}">⚔️ ${A_('تحدّاه','Challenge')}</button><button class="btn" data-act="soc-nudge" data-id="${id}" ${x.no_nudge?'disabled':''}>👊 ${A_('نكزة','Nudge')}</button></div>`)}
+  <div class="row2"><button class="btn primary" data-act="soc-duel" data-id="${id}">⚔️ ${A_('تحدّاه','Challenge')}</button><span data-nz="${id}">${socNz(id)}</span></div>`)}
 /* 1 v 1 */
 let duelM='commit',duelD=7;
 function socDuelSheet(id){const p=socWho(id);const opts=[['commit',A_('🔥 الالتزام','🔥 Consistency'),A_('مين يكمّل أهدافه الأسبوعية','Who hits their weekly goal')],['improve',A_('📈 التحسّن ٪','📈 Improvement %'),A_('عادل مهما كان وزنك','Fair at any strength')],['volume',A_('🏋️ تمرين معيّن','🏋️ One exercise'),A_('أكثر حجم في تمرين','Most volume on a lift')],['wgoal',A_('🎯 هدف الوزن','🎯 Weight goal'),A_('مين يتقدّم أكثر بالنسبة','Most progress in %')]];
