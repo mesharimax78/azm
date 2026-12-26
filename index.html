@@ -894,18 +894,25 @@ const POSE={
  generic:{L:[...ST,[32,20,22,30],[32,20,42,30]],h:[32,11],g:[[21,32],[43,32]]}
 };
 const FIGCACHE={},RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
-function thumb(id,anim){return VID[id]?`<video class="tv" data-src="${VID[id]}" muted loop playsinline preload="none" aria-hidden="true"></video>`:fig(id,anim)}
-let _tvObs=null;
+function posterOf(id){const m=/videos\/([\w-]+)\.mp4/.exec(VID[id]||'');return m?`img/p/${m[1]}.webp`:''}
+function thumb(id,anim){const p=posterOf(id);return VID[id]?`<video class="tv" data-src="${VID[id]}" ${p?`poster="${p}"`:''} muted loop playsinline preload="none" aria-hidden="true"></video>`:fig(id,anim)}
+/* list clips: a still picture everywhere, and only the clips on screen (TV_MAX at most) hold a decoder; the rest are fully unloaded */
+const TV_MAX=6,_tvOn=new Set();let _tvObs=null,_tvT=0;
+function tvFree(v){if(!v.getAttribute('src'))return;v.pause();v.removeAttribute('src');v.load()}
+function tvSync(){_tvT=0;let n=0;
+  for(const v of [..._tvOn].filter(v=>v.isConnected).sort((a,b)=>b._r-a._r)){
+    if(n<TV_MAX&&!document.hidden){n++;if(!v.getAttribute('src'))v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{})}else tvFree(v)}}
+const tvSoon=()=>{clearTimeout(_tvT);_tvT=setTimeout(tvSync,140)};
 function wakeThumbs(root){
   const vs=(root||document).querySelectorAll('video.tv:not([data-w])');
-  if(!vs.length)return;
-  if(!_tvObs&&'IntersectionObserver' in window){
-    _tvObs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
-      if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play&&v.play().catch(()=>{})}else if(!v.paused)v.pause()}),{rootMargin:'120px'});
-  }
-  vs.forEach(v=>{v.dataset.w=1;if(_tvObs)_tvObs.observe(v);else{v.src=v.dataset.src;v.play&&v.play().catch(()=>{})}});
+  if(!vs.length||!('IntersectionObserver' in window))return;
+  if(!_tvObs)_tvObs=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;v._r=e.intersectionRatio;if(e.isIntersecting&&v.isConnected)_tvOn.add(v);else{_tvOn.delete(v);tvFree(v)}});tvSoon()},{threshold:[0,.5,1]});
+  vs.forEach(v=>{v.dataset.w=1;_tvObs.observe(v)});
 }
-new MutationObserver(()=>wakeThumbs()).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(ms=>{let add=false;for(const m of ms){for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('video.tv')||n.querySelector('video.tv')))add=true;
+  for(const n of m.removedNodes)if(n.nodeType===1&&!n.isConnected){const L=n.matches('video')?[n]:n.querySelectorAll('video');for(const v of L){_tvOn.delete(v);if(_tvObs)_tvObs.unobserve(v);if(!v.srcObject)tvFree(v)}}}
+  if(add)wakeThumbs()}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('visibilitychange',tvSoon);
 function fig(exId,anim){
   if(exById(exId).cd)return `<span class="cico" aria-hidden="true">${CICO[exId]||'🏃'}</span>`;
   anim=anim&&!RM;const x=exById(exId),key=(x.f||(x.bb?'generic:b':'generic:d'))+(anim?'#a':'');if(FIGCACHE[key])return FIGCACHE[key];
@@ -1470,7 +1477,7 @@ function renderPick(){
 }
 let ed=null;
 SH.addEventListener('input',e=>{
-  if(e.target.id==='pick-q')renderPick();
+  if(e.target.id==='pick-q'){clearTimeout(renderPick.t);renderPick.t=setTimeout(()=>{if($('#pick-list'))renderPick()},180)}
   if(ed){const el=e.target;if(el.id==='ed-name')ed.name=el.value;if(el.dataset.k){const v=normDigits(el.value);if(el.dataset.k==='s')ed.ex[+el.dataset.i][1]=parseInt(v)||1;else ed.ex[+el.dataset.i][2]=v}}
 });
 function openEditor(r){ed=r?{id:r.id,name:L(r.name),ex:clone(r.ex)}:{id:null,name:'',ex:[]};renderEditor()}
