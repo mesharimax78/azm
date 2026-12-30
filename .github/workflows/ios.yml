@@ -32,7 +32,8 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p app/www
-          cp -r index.html cal.html manifest.webmanifest img icons videos app/www/
+          cp -r index.html cal.html manifest.webmanifest img icons d3 app/www/
+          mkdir -p app/www/videos && cp videos/ab_wheel.mp4 videos/oh_squat.mp4 videos/reverse_pulldown.mp4 videos/smith_rdl.mp4 videos/sumo_high_pull.mp4 videos/walk_out.mp4 app/www/videos/
       - name: Create iOS project
         working-directory: app
         run: |
