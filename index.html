@@ -319,7 +319,9 @@ textarea.field{min-height:110px;font-family:ui-monospace,monospace;font-size:12p
 /* stats & charts */
 .mm{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px}
 .mm3{position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:url(img/p3/body.webp) center/cover,linear-gradient(#e3e8ec,#bcc8d2)}
-.mm3.on{background:linear-gradient(#e3e8ec,#bcc8d2)}.mm3 canvas{width:100%;height:100%;display:block;cursor:grab}
+.mm3.on{background:linear-gradient(#e3e8ec,#bcc8d2)}.mm3 canvas{width:100%;height:100%;display:block;cursor:pointer}
+[data-mm][aria-pressed=true]{background:var(--plate);color:var(--plate-ink)}
+#mm-info .d3-chip[aria-pressed=true]{background:#ffb020;border-color:#ffb020;color:#1d2228}
 .mm-info .grow{flex:1;min-width:0}.mm-row .top .num{white-space:nowrap}
 .mm-exs{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding-bottom:4px}.mm-exs button{flex:none;width:104px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:12px;line-height:1.35;text-align:start;cursor:pointer}.mm-exs img{width:104px;height:104px;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}
 .mm-info{display:flex;gap:8px;align-items:flex-start;background:var(--surface2);border-radius:12px;padding:10px 12px}
@@ -510,7 +512,7 @@ ar:{today:'اليوم',routines:'الجداول',history:'السجل',progress:'
  currentProg:'برنامجك الحالي',edit:'تعديل',copyEdit:'نسخ وتعديل',more:n=>'+'+n+' أخرى',
  histCount:n=>n+' تمرين مسجّل',histT:'السجل فاضي',histB:'بعد ما تنهي أول تمرين بتلقى هنا كل المجموعات والأوزان والأرقام القياسية.',
  saveAsR:'احفظه كجدول',del:'حذف',setsN:n=>n+' مجموعة',prTag:'قياسي',
- stW:'إحماء',stD:'دروب سِت',stF:'لين الفشل',stN:'عادية',stTip:'اضغط رقم المجموعة لتغيير نوعها: إحماء / دروب سِت / فشل',ssOn:'سوبر سِت مع التالي',ssOff:'فك السوبر سِت',ssLbl:'سوبر سِت',sugg:(w,r)=>'المقترح: '+w+' كجم × '+r,suggUp:'كمّلت كل العدّات المرة الماضية، زِد الوزن',suggSame:'ثبّت الوزن لين تكمّل كل العدّات',suggFill:'عبّي',backupT:'نسخة احتياطية',backupB:'نزّل كل تمارينك وبياناتك كملف JSON تحتفظ فيه',backupBtn:'تنزيل نسخة احتياطية',backupDone:'تم تجهيز الملف',mmT:'خريطة العضلات',mmTap:'لف المجسم بإصبعك واضغط على أي عضلة، أو اخترها من القائمة تحت',mmEx:'تمارين لها',mmW0:'هالأسبوع',mmW1:'الأسبوع الماضي',mmM:'آخر 30 يوم',mmFront:'أمام',mmBack:'خلف',mmNote:'التمرين يحسب مجموعة كاملة لعضلته الأساسية ونص مجموعة للعضلات المساعدة.',mmNone:'ما تمرّنت',mmSets:n=>n+' مجموعة',mmSkip:n=>'عضلات ما لمستها: '+n,mmAll:'تمرّنت كل العضلات، ممتاز',
+ stW:'إحماء',stD:'دروب سِت',stF:'لين الفشل',stN:'عادية',stTip:'اضغط رقم المجموعة لتغيير نوعها: إحماء / دروب سِت / فشل',ssOn:'سوبر سِت مع التالي',ssOff:'فك السوبر سِت',ssLbl:'سوبر سِت',sugg:(w,r)=>'المقترح: '+w+' كجم × '+r,suggUp:'كمّلت كل العدّات المرة الماضية، زِد الوزن',suggSame:'ثبّت الوزن لين تكمّل كل العدّات',suggFill:'عبّي',backupT:'نسخة احتياطية',backupB:'نزّل كل تمارينك وبياناتك كملف JSON تحتفظ فيه',backupBtn:'تنزيل نسخة احتياطية',backupDone:'تم تجهيز الملف',mmT:'خريطة العضلات',mmTap:'اضغط على أي عضلة في المجسم، أو اخترها من القائمة تحت',mmEx:'تمارين لها',mmW0:'هالأسبوع',mmW1:'الأسبوع الماضي',mmM:'آخر 30 يوم',mmFront:'أمام',mmBack:'خلف',mmNote:'التمرين يحسب مجموعة كاملة لعضلته الأساسية ونص مجموعة للعضلات المساعدة.',mmNone:'ما تمرّنت',mmSets:n=>n+' مجموعة',mmSkip:n=>'عضلات ما لمستها: '+n,mmAll:'تمرّنت كل العضلات، ممتاز',
  statsT:'التقدم يبدأ من أول تمرين',statsB:'بنرسم لك تطوّر كل تمرين بأفضل رفعة تقديرية (1RM)، والحجم الأسبوعي، وأرقامك القياسية.',statsSub:(w,e)=>`${w} تمرين · ${e} حركة`,
  exercise:'التمرين',topW:'أعلى وزن',e1:'1RM تقديري',bestSet:'أفضل مجموعة',chartE1:'أفضل 1RM تقديري لكل جلسة (كجم)',need2:'تحتاج تمرينين على الأقل لهالتمرين عشان يطلع المنحنى.',
  chartVol:'الحجم الأسبوعي (وزن × عدّات، كجم)',records:'الأرقام القياسية',epley:'الـ 1RM التقديري محسوب بمعادلة إبلي: الوزن × (1 + العدّات ÷ 30).',
@@ -541,7 +543,7 @@ en:{today:'Today',routines:'Routines',history:'History',progress:'Progress',gree
  currentProg:'Current program',edit:'Edit',copyEdit:'Copy & edit',more:n=>'+'+n+' more',
  histCount:n=>n+' workouts logged',histT:'No history yet',histB:'After your first workout you will find every set, weight and record here.',
  saveAsR:'Save as routine',del:'Delete',setsN:n=>n+' sets',prTag:'PR',
- stW:'Warm-up',stD:'Drop set',stF:'To failure',stN:'Normal',stTip:'Tap a set number to change its type: warm-up / drop / failure',ssOn:'Superset with next',ssOff:'Unlink superset',ssLbl:'Superset',sugg:(w,r)=>'Suggested: '+w+' kg × '+r,suggUp:'You hit every rep last time. Add weight',suggSame:'Keep this weight until you hit every rep',suggFill:'Fill',backupT:'Backup',backupB:'Download all your workouts and data as a JSON file to keep',backupBtn:'Download backup',backupDone:'Backup file ready',mmT:'Muscle map',mmTap:'Drag sideways to turn the body, then tap a muscle or pick one from the list below',mmEx:'Exercises',mmW0:'This week',mmW1:'Last week',mmM:'Last 30 days',mmFront:'Front',mmBack:'Back',mmNote:'Each exercise counts one full set for its main muscle and half a set for helper muscles.',mmNone:'Not trained',mmSets:n=>n+' sets',mmSkip:n=>'Muscles you skipped: '+n,mmAll:'Every muscle got work. Nice.',
+ stW:'Warm-up',stD:'Drop set',stF:'To failure',stN:'Normal',stTip:'Tap a set number to change its type: warm-up / drop / failure',ssOn:'Superset with next',ssOff:'Unlink superset',ssLbl:'Superset',sugg:(w,r)=>'Suggested: '+w+' kg × '+r,suggUp:'You hit every rep last time. Add weight',suggSame:'Keep this weight until you hit every rep',suggFill:'Fill',backupT:'Backup',backupB:'Download all your workouts and data as a JSON file to keep',backupBtn:'Download backup',backupDone:'Backup file ready',mmT:'Muscle map',mmTap:'Tap a muscle on the body, or pick one from the list below',mmEx:'Exercises',mmW0:'This week',mmW1:'Last week',mmM:'Last 30 days',mmFront:'Front',mmBack:'Back',mmNote:'Each exercise counts one full set for its main muscle and half a set for helper muscles.',mmNone:'Not trained',mmSets:n=>n+' sets',mmSkip:n=>'Muscles you skipped: '+n,mmAll:'Every muscle got work. Nice.',
  statsT:'Progress starts with your first workout',statsB:'You will see each lift\'s estimated 1RM over time, weekly volume and your personal records.',statsSub:(w,e)=>`${w} workouts · ${e} lifts`,
  exercise:'Exercise',topW:'Top weight',e1:'Est. 1RM',bestSet:'Best set',chartE1:'Best estimated 1RM per session (kg)',need2:'Log this exercise in at least two workouts to see the curve.',
  chartVol:'Weekly volume (weight × reps, kg)',records:'Personal records',epley:'Estimated 1RM uses the Epley formula: weight × (1 + reps ÷ 30).',
@@ -900,7 +902,7 @@ function d3Html(id){const ms=D3[id][2];return `<div class="d3" id="d3" style="ba
   ${ms.length?`<div class="d3-ms"><div class="eyebrow">${d3T('أخطاء شائعة: اضغط وشوف الفرق','Common mistakes: tap to compare')}</div><div class="d3-chips">${ms.map((m,i)=>`<button class="d3-chip" data-d3="bad" data-i="${i}" aria-pressed="false">${esc(D3L[m[2]][lang()==='ar'?0:1])}</button>`).join('')}</div></div>`:''}`}
 async function d3Start(id){
   const box=$('#d3');if(!box)return;d3Id=id;d3Bad=-1;d3P=null;
-  try{d3Mod=d3Mod||import('./d3/player.js?v=095b0ede');const m=await d3Mod;if(!box.isConnected||d3Id!==id)return;
+  try{d3Mod=d3Mod||import('./d3/player.js?v=cd9160d0');const m=await d3Mod;if(!box.isConnected||d3Id!==id)return;
     const p=await m.show(box,'d3',D3[id][0],D3[id][1]);
     if(!box.isConnected){d3Stop();return}
     if(p&&d3Id===id){d3P=p;box.style.backgroundImage='';if(REDUCE3){p.pause();d3Sync()}}
@@ -1213,55 +1215,83 @@ let mmP='w0';
 const MMR=[
 ['chest_up','chest_upper','الصدر العلوي','Upper chest','الرأس الترقوي','Clavicular head'],
 ['chest_mid','chest_mid','الصدر المستوي','Mid chest','الرأس القصّي','Sternal head'],
-['chest_low','chest_lower','الصدر السفلي','Lower chest','الألياف السفلية','Costal fibers'],
-['traps','traps','الترابيس','Trapezius','العلوية والوسطى والسفلية','Upper, middle and lower'],
+['chest_low','chest_lower','الصدر السفلي','Lower chest','الألياف السفلية','Lower fibers'],
+['serratus','','المنشارية الأمامية','Serratus anterior','على الأضلاع، تثبّت لوح الكتف','On the ribs, holds the shoulder blade'],
 ['delt_front','front_delt','الكتف الأمامي','Front deltoid','الدالية الأمامية','Anterior head'],
 ['delt_side','side_delt','الكتف الجانبي','Side deltoid','الدالية الوسطى','Lateral head'],
 ['delt_rear','rear_delt','الكتف الخلفي','Rear deltoid','الدالية الخلفية','Posterior head'],
-['biceps','biceps','البايسبس','Biceps','الرأس الطويل والقصير','Long and short heads'],
-['triceps','triceps','الترايسبس','Triceps','الرأس الطويل والجانبي والإنسي','Long, lateral and medial heads'],
-['forearms','forearms','الساعد','Forearms','القابضات والباسطات والعضدية الكعبرية','Flexors, extensors and brachioradialis'],
-['abs_up','abs_upper','البطن العلوي','Upper abs','المستقيمة البطنية','Rectus abdominis'],
-['abs_low','abs_lower','البطن السفلي','Lower abs','المستقيمة البطنية','Rectus abdominis'],
-['obliques','obliques','الخواصر','Obliques','المائلة','External obliques'],
+['bi_long','biceps','بايسبس: الرأس الطويل','Biceps: long head','الجهة الخارجية','Outer side'],
+['bi_short','biceps','بايسبس: الرأس القصير','Biceps: short head','الجهة الداخلية','Inner side'],
+['brachialis','biceps','العضدية','Brachialis','تحت البايسبس من الجنب','Under the biceps, on the side'],
+['tri_long','triceps','ترايسبس: الرأس الطويل','Triceps: long head','الجهة الداخلية','Inner side'],
+['tri_lat','triceps','ترايسبس: الرأس الجانبي','Triceps: lateral head','الجهة الخارجية','Outer side'],
+['tri_med','triceps','ترايسبس: الرأس الإنسي والوتر','Triceps: medial head and tendon','فوق الكوع','Above the elbow'],
+['brachiorad','forearms','العضدية الكعبرية','Brachioradialis','أعلى الساعد','Top of the forearm'],
+['fa_flex','forearms','قابضات الساعد','Forearm flexors','باطن الساعد','Inside of the forearm'],
+['fa_ext','forearms','باسطات الساعد','Forearm extensors','ظهر الساعد','Back of the forearm'],
+['abs_up','abs_upper','البطن العلوي','Upper abs','المستقيمة فوق السرة','Rectus abdominis above the navel'],
+['abs_low','abs_lower','البطن السفلي','Lower abs','المستقيمة تحت السرة','Rectus abdominis below the navel'],
+['obliques','obliques','الخواصر','Obliques','المائلة الخارجية','External oblique'],
+['traps_up','traps','الترابيس العلوية','Upper trapezius','',''],
+['traps_mid','traps','الترابيس الوسطى','Middle trapezius','',''],
+['traps_low','traps','الترابيس السفلية','Lower trapezius','',''],
+['infra','mid_back','تحت الشوكة','Infraspinatus','على لوح الكتف','On the shoulder blade'],
+['teres','mid_back','المدوّرة','Teres major and minor','تحت لوح الكتف','Below the shoulder blade'],
 ['lats','lats','الظهر العريض','Lats','اللاتس','Latissimus dorsi'],
-['mid_back','mid_back','منتصف الظهر','Mid back','المعينية وتحت الشوكة والمدوّرة','Rhomboids, infraspinatus and teres'],
 ['erectors','lower_back','أسفل الظهر','Lower back','الناصبة الفقرية','Erector spinae'],
+['glute_med','','المؤخرة الوسطى','Gluteus medius','تبعد الفخذ لبرا','Moves the thigh outwards',['hip_abd']],
 ['glute_max','glutes','المؤخرة الكبرى','Gluteus maximus','',''],
-['glute_med','glutes','المؤخرة الوسطى والورك','Gluteus medius and hip','مبعّدات الفخذ','Hip abductors'],
-['quads','quads','الفخذ الأمامي','Quads','المستقيمة الفخذية والمتسعة الوحشية والإنسية','Rectus femoris, vastus lateralis and medialis'],
-['','','','','',''],
-['adductors','quads','الفخذ الداخلي','Inner thigh','المقرّبة','Adductors'],
-['hams','hams','الفخذ الخلفي','Hamstrings','ذات الرأسين والنصف وترية والغشائية','Biceps femoris, semitendinosus and semimembranosus'],
-['calves','calves','السمانة','Calves','التوأمية والنعلية','Gastrocnemius and soleus'],
-['tib_ant','calves','الساق الأمامية','Front of the shin','الظنبوبية','Tibialis anterior']
+['tfl','','شادّة اللفافة','Tensor fasciae latae','جنب الورك من قدام، تبعد الفخذ لبرا','Front of the hip, moves the thigh outwards',['hip_abd']],
+['rect_fem','quads','المستقيمة الفخذية','Rectus femoris','وسط الفخذ الأمامي','Middle of the quads'],
+['vas_lat','quads','المتسعة الوحشية','Vastus lateralis','الجهة الخارجية من الفخذ الأمامي','Outer quads'],
+['vas_med','quads','المتسعة الإنسية (القطرة)','Vastus medialis (teardrop)','الجهة الداخلية فوق الركبة','Inner quads above the knee'],
+['sartorius','','الخياطية','Sartorius','شريط يقطع الفخذ من الورك للركبة','A strap across the thigh, hip to knee'],
+['adductors','','المقرّبة (الفخذ الداخلي)','Adductors (inner thigh)','تضم الفخذ لجوا','Move the thigh inwards',['hip_add']],
+['bi_fem','hams','ذات الرأسين الفخذية','Biceps femoris','الجهة الخارجية من الفخذ الخلفي','Outer hamstrings'],
+['semiten','hams','النصف وترية','Semitendinosus','الجهة الداخلية من الفخذ الخلفي','Inner hamstrings'],
+['semimem','hams','النصف غشائية','Semimembranosus','تحت، من جهة الركبة','Lower part, near the knee'],
+['gas_lat','calves','السمانة: الرأس الوحشي','Calf: lateral head','الجهة الخارجية','Outer side'],
+['gas_med','calves','السمانة: الرأس الإنسي','Calf: medial head','الجهة الداخلية','Inner side'],
+['soleus','calves','النعلية','Soleus','أسفل السمانة','Lower calf'],
+['tib_ant','','الظنبوبية الأمامية','Tibialis anterior','الساق من قدام','Front of the shin'],
+['peroneus','','الشظوية','Peroneals','الساق من الجنب','Side of the lower leg']
 ];
 const MMCOL=[null,'#f3aaa2','#e4574a','#bf1409'],MMSELC='#ffb020';
 let mmSel=null;
+function mmSpan(){const now=Date.now(),w0=weekStart(now);return mmP==='w0'?[w0,now+1]:mmP==='w1'?[w0-7*864e5,w0]:[now-30*864e5,now+1]}
 function mmCounts(){
-  const now=Date.now(),w0=weekStart(now);
-  const [a,b]=mmP==='w0'?[w0,now+1]:mmP==='w1'?[w0-7*864e5,w0]:[now-30*864e5,now+1];
+  const [a,b]=mmSpan();
   const c={};Object.keys(SUB).forEach(k=>c[k]=0);
   sorted().filter(w=>w.end>=a&&w.end<b).forEach(w=>w.ex.forEach(e=>{const x=exById(e.ex);if(!x)return;const ss=subsOf(x),n=e.sets.filter(isWork).length;ss.forEach((k,i)=>{if(k in c)c[k]+=n*(i?0.5:1)})}));
   return c;
 }
 function mmLvl(v){const hi=mmP==='m'?30:10;return v<=0?0:v<hi*0.35?1:v<hi*0.8?2:3}
-let mmV=null,mmLoad=null;
+let mmV=null,mmLoad=null,mmYaw=0;const MMYAW=[0,1.5708,3.1416];
+/* mmSel is one muscle of the body (its id) or a whole group ('g:' + key of SUB) */
+const mmHas=r=>!!mmSel&&(r[0]===mmSel||mmSel==='g:'+r[1]);
+const mmGroup=()=>!mmSel?'':mmSel.startsWith('g:')?mmSel.slice(2):(MMR.find(r=>r[0]===mmSel)||[])[1]||'';
+/* sets of one muscle: its group's sets, or only the exercises made for it when it has a list of its own */
+function mmSets(r,c){if(r[1])return c[r[1]]||0;if(!r[6])return 0;const [a,b]=mmSpan();return sorted().filter(w=>w.end>=a&&w.end<b).reduce((n,w)=>n+w.ex.filter(e=>r[6].includes(e.ex)).reduce((m,e)=>m+e.sets.filter(isWork).length,0),0)}
 function mmInfo(c){
-  const r=mmSel&&MMR.find(r=>r[0]===mmSel);if(!r)return `<p class="muted small mm-hint">${t('mmTap')}</p>`;
-  const [,k,ar,en,sa,se]=r,v=c[k]||0,A=lang()==='ar',exs=EX.filter(e=>subsOf(e)[0]===k);
-  return `<div class="mm-info"><div class="grow"><div class="t">${esc(A?ar:en)} <span class="muted small" dir="auto">${esc(A?en:ar)}</span></div>${sa?`<div class="muted small">${esc(A?sa:se)}</div>`:''}<div class="small" style="margin-top:4px">${esc(subName(k))} · <b class="num">${v?t('mmSets',fmt(v)):t('mmNone')}</b></div></div><button class="icon-btn" data-act="mm-sel" data-v="" aria-label="${t('close')}">${I.x}</button></div>
-  ${exs.length?`<div><div class="eyebrow" style="margin-bottom:6px">${t('mmEx')} <span class="num">${exs.length}</span></div><div class="mm-exs">${exs.map(e=>`<button data-act="ex-info" data-id="${e.id}">${thumb(e.id)}<span>${esc(L(e.n).replace(/\s*\(.*?\)/g,''))}</span></button>`).join('')}</div></div>`:''}`;
+  const A=lang()==='ar',k=mmGroup(),one=MMR.find(r=>r[0]===mmSel);if(!mmSel||(!k&&!one))return `<p class="muted small mm-hint">${t('mmTap')}</p>`;
+  const parts=k?MMR.filter(r=>r[1]===k):[],own=one&&!k,v=own?mmSets(one,c):c[k]||0,exs=own?(one[6]||[]).map(exById).filter(Boolean):EX.filter(e=>subsOf(e)[0]===k);
+  const chip=(id,l)=>`<button class="d3-chip" data-act="mm-sel" data-v="${id}" aria-pressed="${mmSel===id}">${esc(l)}</button>`;
+  return `<div class="mm-info"><div class="grow"><div class="t">${esc(one?(A?one[2]:one[3]):subName(k))} <span class="muted small" dir="auto">${esc(one?(A?one[3]:one[2]):SUB[k][A?'en':'ar'])}</span></div>${one&&one[4]?`<div class="muted small">${esc(A?one[4]:one[5])}</div>`:''}<div class="small" style="margin-top:4px">${own&&!one[6]?d3T('ما لها تمارين مباشرة في عزم','No direct exercises in Azm'):`${k?esc(subName(k))+' · ':''}<b class="num">${v?t('mmSets',fmt(v)):t('mmNone')}</b>`}</div></div><button class="icon-btn" data-act="mm-sel" data-v="" aria-label="${t('close')}">${I.x}</button></div>
+  ${parts.length>1?`<div class="d3-chips" style="justify-content:flex-start;margin-top:8px">${chip('g:'+k,d3T('الكل','All'))}${parts.map(r=>chip(r[0],(A?r[2]:r[3]).replace(/^[^:]*: /,''))).join('')}</div>`:''}
+  ${exs.length?`<div style="margin-top:10px"><div class="eyebrow" style="margin-bottom:6px">${t('mmEx')} <span class="num">${exs.length}</span></div><div class="mm-exs">${exs.map(e=>`<button data-act="ex-info" data-id="${e.id}">${thumb(e.id)}<span>${esc(L(e.n).replace(/\s*\(.*?\)/g,''))}</span></button>`).join('')}</div></div>`:''}`;
 }
-function mmPaint(){if(!mmV||!mmV.ready)return;const c=mmCounts();mmV.paint(MMR.map(([id,k])=>!id?null:id===mmSel?{color:MMSELC,amount:1}:MMCOL[mmLvl(c[k]||0)]?{color:MMCOL[mmLvl(c[k]||0)],amount:1}:null))}
+function mmPaint(){if(!mmV||!mmV.ready)return;const c=mmCounts();mmV.paint(MMR.map(r=>mmHas(r)?MMSELC:MMCOL[mmLvl(mmSets(r,c))]))}
+function mmFace(y){if(!mmV||!mmV.ready)return;mmYaw=y;mmV.face(y);document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mm===y))}
 function mmPick(id,turn){
-  mmSel=id||null;const box=$('#mm-info');if(!box)return;box.innerHTML=mmInfo(mmCounts());
-  const r=MMR.find(r=>r[0]===mmSel);document.querySelectorAll('.mm-row').forEach(b=>b.setAttribute('aria-pressed',!!r&&b.dataset.k===r[1]));
-  mmPaint();if(turn&&r){if(mmV&&mmV.ready)mmV.show(MMR.indexOf(r)+1);$('#mm3').scrollIntoView({block:'center',behavior:REDUCE3?'auto':'smooth'})}
+  mmSel=id||null;const box=$('#mm-info');if(!box)return;box.innerHTML=mmInfo(mmCounts());const k=mmGroup();
+  document.querySelectorAll('.mm-row').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  mmPaint();if(!mmSel)return;
+  if(turn&&mmV&&mmV.ready){const y=mmV.best(MMR.flatMap((r,i)=>mmHas(r)?[i+1]:[]));mmFace(MMYAW.reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a))}
+  if(turn==='list')$('#mm3').scrollIntoView({block:'center',behavior:REDUCE3?'auto':'smooth'})
 }
 async function mmMount(box){
   try{
-    if(!mmV){mmLoad=mmLoad||(async()=>{const m=await(d3Mod=d3Mod||import('./d3/player.js?v=095b0ede'));const v=new m.BodyMap('d3',MMR.length,n=>mmPick(n&&MMR[n-1][0]!==mmSel?MMR[n-1][0]:''));await v.load();mmV=v})();await mmLoad}
+    if(!mmV){mmLoad=mmLoad||(async()=>{const m=await(d3Mod=d3Mod||import('./d3/player.js?v=cd9160d0'));const v=new m.BodyMap('d3',MMR.length,n=>mmPick(n&&MMR[n-1][0]!==mmSel?MMR[n-1][0]:''));await v.load();mmV=v})();await mmLoad}
     if(!box.isConnected)return;
     if(mmV.canvas.parentNode!==box)box.prepend(mmV.canvas);
     mmPaint();mmV.resize();box.classList.add('on');
@@ -1269,16 +1299,16 @@ async function mmMount(box){
 }
 const mmSee='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){mmSee.unobserve(e.target);mmMount(e.target)}}),{rootMargin:'500px'}):null;
 new MutationObserver(()=>{const b=document.getElementById('mm3');if(!b||b.dataset.w)return;b.dataset.w=1;if(mmV&&mmV.ready)mmMount(b);else if(mmSee)mmSee.observe(b);else mmMount(b)}).observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b||!mmV||!mmV.ready)return;mmV.reset();mmV.face(+b.dataset.mm)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(b)mmFace(+b.dataset.mm)});
 function muscleMap(){
   const c=mmCounts(),keys=Object.keys(SUB).filter(k=>k!=='cardio'),mx=Math.max(...keys.map(k=>c[k]),1);
   const zero=keys.filter(k=>!c[k]).map(subName);
-  const rows=keys.slice().sort((a,b)=>c[b]-c[a]).map(k=>`<button class="mm-row ${c[k]?'':'zero'}" data-act="mm-list" data-k="${k}" aria-pressed="${!!mmSel&&(MMR.find(r=>r[0]===mmSel)||[])[1]===k}"><div class="top"><span>${esc(subName(k))}</span><span class="num">${c[k]?t('mmSets',fmt(c[k])):t('mmNone')}</span></div><div class="mm-bar"><b style="width:${Math.round(100*c[k]/mx)}%"></b></div></button>`).join('');
+  const rows=keys.slice().sort((a,b)=>c[b]-c[a]).map(k=>`<button class="mm-row ${c[k]?'':'zero'}" data-act="mm-list" data-k="${k}" aria-pressed="${mmGroup()===k}"><div class="top"><span>${esc(subName(k))}</span><span class="num">${c[k]?t('mmSets',fmt(c[k])):t('mmNone')}</span></div><div class="mm-bar"><b style="width:${Math.round(100*c[k]/mx)}%"></b></div></button>`).join('');
   return `<section class="mm"><div class="sec-head"><h3>${t('mmT')}</h3></div>
   <div class="chips" role="group">${[['w0',t('mmW0')],['w1',t('mmW1')],['m',t('mmM')]].map(([k,l])=>`<button data-act="mm-p" data-v="${k}" aria-pressed="${mmP===k}">${l}</button>`).join('')}</div>
   <div class="mm3" id="mm3" role="img" aria-label="${t('mmT')}"></div>
   <p class="muted small" id="mm-err" style="margin:0;text-align:center" hidden>${d3T('ما قدرنا نشغل المجسم. اختر العضلة من القائمة تحت.','The 3D body could not load. Pick a muscle from the list below.')}</p>
-  <div class="d3-bar">${[[0,t('mmFront')],[1.5708,d3T('جنب','Side')],[3.1416,t('mmBack')]].map(([v,l])=>`<button class="btn sm" data-mm="${v}">${l}</button>`).join('')}</div>
+  <div class="d3-bar">${[[0,t('mmFront')],[1.5708,d3T('جنب','Side')],[3.1416,t('mmBack')]].map(([v,l])=>`<button class="btn sm" data-mm="${v}" aria-pressed="${mmYaw===v}">${l}</button>`).join('')}</div>
   <div id="mm-info">${mmInfo(c)}</div>
   <div class="mm-leg"><span>${d3T('أقل','Less')}</span>${MMCOL.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}<span>${d3T('أكثر','More')}</span><i style="background:${MMSELC};margin-inline-start:12px"></i><span>${d3T('المختارة','Selected')}</span></div>
   <p class="mm-skip">${zero.length?esc(t('mmSkip',zero.join('، '))):t('mmAll')}</p>
@@ -2016,8 +2046,8 @@ document.addEventListener('click',async ev=>{
   case 'lib-open':pickMem={m:b.dataset.v,s:'all',e:'all',q:'',sc:0};openPicker(id=>openInfo(id,false));break;
   case 'r-ex':{const r=allRoutines().find(x=>x.id===b.dataset.id);if(r)openSheet(`<div class="sheet-head"><button class="icon-btn" data-act="sheet-close" aria-label="${t('close')}">${I.x}</button><div class="grow"><h2>${esc(L(r.name))}</h2></div></div><div class="list">${r.ex.map(([id,s_,rp])=>`<button class="item" data-act="ex-info" data-id="${id}"><div class="grow"><div class="t">${VID[id]?'▶ ':''}${esc(exName(id))}</div></div><span class="num muted">${s_}×${rp}</span></button>`).join('')}</div><button class="btn primary" data-act="start" data-id="${r.id}">${t('start')}</button>`);break}
   case 'mm-p':mmP=b.dataset.v;render(true);break;
-  case 'mm-sel':mmPick(b.dataset.v);break;
-  case 'mm-list':{const r=MMR.find(r=>r[1]===b.dataset.k);if(r)mmPick(mmSel===r[0]?'':r[0],true);break}
+  case 'mm-sel':mmPick(b.dataset.v,!!b.dataset.v);break;
+  case 'mm-list':{const g='g:'+b.dataset.k;mmPick(mmSel===g?'':g,'list');break}
   case 'lang':setLang(lang()==='ar'?'en':'ar');break;
   case 'theme-set':S.profile.settings.theme=b.dataset.v;saveProfile();applyTheme();openSettings();break;
   case 'icon-set':await setIcon(b.dataset.v);openSettings();break;
