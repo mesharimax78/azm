@@ -1,9 +1,12 @@
 /* Azm service worker: app shell offline, videos cached on first play, range requests served from cache (iOS video). */
-const V='azm-20261226163123', VIDS='azm-videos', FIG='azm-d3-1';
+const V='azm-20261231115306', VIDS='azm-videos', FIG='azm-d3-1';
 const SHELL=['./','./index.html','./manifest.webmanifest','./img/p3/body.webp','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==VIDS&&k!==FIG).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+/* exercise videos that the 3D figures replaced give their space back */
+const KEEP=/\/videos\/(walk_out|ab_wheel|reverse_pulldown|sumo_high_pull|oh_squat|smith_rdl)\./;
+const dropOld=()=>caches.open(VIDS).then(async c=>{for(const k of await c.keys())if(!KEEP.test(k.url))await c.delete(k)}).catch(()=>{});
+self.addEventListener('activate',e=>{e.waitUntil(dropOld().then(()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==VIDS&&k!==FIG).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))});
 
 async function rangeFrom(res,range){
   const buf=await res.arrayBuffer(),len=buf.byteLength,m=/bytes=(\d*)-(\d*)/.exec(range||'');
@@ -29,6 +32,7 @@ async function video(req){
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const url=new URL(req.url);if(url.origin!==location.origin)return;
+  if(url.pathname.includes('/old/'))return; // the version before the 3D figures, kept for comparison
   if(url.pathname.includes('/videos/')){e.respondWith(video(req));return}
   if((url.pathname.includes('/d3/')||url.pathname.includes('/img/p3/'))){e.respondWith(caches.open(FIG).then(c=>c.match(req).then(h=>h||fetch(req).then(r=>{if(r.ok)c.put(req,r.clone());return r}))));return}
   if(req.mode==='navigate'||url.pathname.endsWith('/index.html')){
