@@ -1075,7 +1075,8 @@ const setTxt=(id,s)=>s.u==='m'?`${fmt(uV(id,s.w))} ${uN(id)} × ${s.r}${A_('م',
 const cdTot=ws=>{let m=0,k=0;ws.forEach(w=>w.ex.forEach(e=>{if(isCd(e.ex))e.sets.forEach(s=>{m+=+s.r||0;k+=+s.w||0})}));return {m,k}};
 const wVol=w=>w.ex.reduce((a,e)=>a+e.sets.filter(isWork).reduce((b,s)=>b+setVol(e.ex,s),0),0);
 const wSets=w=>w.ex.reduce((a,e)=>a+e.sets.length,0);
-const sorted=()=>Object.values(S.workouts).sort((a,b)=>b.end-a.end);
+const astSeen=new WeakSet();
+const sorted=()=>Object.values(S.workouts).map(w=>{if(!astSeen.has(w)){astSeen.add(w);(w.ex||[]).forEach(e=>{if(e.ex==='assisted_pullup')e.sets.forEach(s=>{if(!s.a){s.a=1;delete s.pr}})})}return w}).sort((a,b)=>b.end-a.end);
 function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime()}
 const allRoutines=()=>PROGRAMS.flatMap(p=>p.days.map(d=>({...d,prog:p.id}))).concat(S.profile.routines||[]);
 function nextDay(p){const last=(S.profile.lastDay||{})[p.id];const i=p.days.findIndex(d=>d.id===last);return p.days[(i+1)%p.days.length]}
@@ -1470,8 +1471,10 @@ function tick(){
 }
 setInterval(tick,1000);
 
+/* what else a set can hold: assistance, seconds or metres, left-side reps, and the cardio machine's own numbers */
+function setMore(s){const o={};if(s.a)o.a=1;if(s.u)o.u=s.u;for(const k of ['l','sp','inc','lv','fl'])if(s[k]!=null&&s[k]!==''&&isFinite(+s[k]))o[k]=+s[k];return o}
 function buildW(a,end){return {id:a.id,name:a.name||t('free'),start:a.start,end,routineId:a.routineId,prog:a.prog,
-    ex:a.ex.map(e=>({ex:e.ex,sets:e.sets.filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0,...(+s.bw?{bw:+s.bw}:{}),...(s.pr?{pr:true}:{}),...(s.k?{k:s.k}:{})})),...(e.ss?{ss:e.ss}:{})})).filter(e=>e.sets.length)}}
+    ex:a.ex.map(e=>({ex:e.ex,sets:e.sets.filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0,...(+s.bw?{bw:+s.bw}:{}),...(s.pr?{pr:true}:{}),...(s.k?{k:s.k}:{}),...setMore(s)})),...(e.ss?{ss:e.ss}:{})})).filter(e=>e.sets.length)}}
 /* auto-close a workout left open: 2 hours with no activity -> save it (ending at the last activity) */
 var autoBusy=false;const AUTO_MS=2*3600*1000;
 async function autoCloseWorkout(){
@@ -2682,7 +2685,7 @@ function foodRings(){
   ${nm?`<div class="muted small">${t('mealNext')}: ${esc(nm.m.name||t('mealName'))} · ${t12(nm.m.time)}</div>`:''}</button>`;
 }
 function homeStats(ws,wk){
-  let pr=null;for(const w of ws){for(const e of w.ex){const s_=(e.sets||[]).filter(x=>x.pr&&x.done);if(s_.length){const b=s_.sort((a,b)=>(+b.w)-(+a.w))[0];pr={ex:e.ex,w:b.w,r:b.r};break}}if(pr)break}
+  let pr=null;for(const w of ws){for(const e of w.ex){const s_=(e.sets||[]).filter(x=>x.pr&&x.done!==false);if(s_.length){const b=s_.sort((a,b)=>(+b.w)-(+a.w))[0];pr={ex:e.ex,w:b.w,r:b.r};break}}if(pr)break}
   const goal=S.profile.settings.goal||3;
   return `<section class="stat2"><button class="card st" data-act="tab" data-v="hist"><span class="st-ic">${I.hist}</span><b class="num">${wk.length}<small> / ${goal}</small></b><span class="muted small">${t('wkCount')}</span></button>
   <button class="card st" data-act="tab" data-v="stats"><span class="st-ic">${I.chart}</span><b class="num">${pr?fmt(uV(pr.ex,pr.w))+' '+uN(pr.ex):fmtVol(wk.reduce((a,w)=>a+wVol(w),0))}</b><span class="muted small">${pr?esc(A_('رقمك في ','PR · ')+exName(pr.ex)):t('wkVol')}</span></button></section>`;
@@ -3222,7 +3225,7 @@ function wgWeekStats(){const s=weekStart(Date.now()),e=s+WK,F=S.profile.food||{}
   for(let d=s;d<Math.min(e,Date.now()+1);d+=864e5)days.push(dKey(d));
   const tot=days.map(k=>F[k]&&F[k].length?fdSum(F[k]):null).filter(Boolean);
   const ws=Object.values(S.workouts).filter(w=>w.end>=s&&w.end<e);
-  let cMin=0,cN=0;ws.forEach(w=>{let m=0;w.ex.forEach(x=>{if(isCd(x.ex))x.sets.forEach(z=>{if(z.done)m+=+z.r||0})});if(m>0){cN++;cMin+=m}});
+  let cMin=0,cN=0;ws.forEach(w=>{let m=0;w.ex.forEach(x=>{if(isCd(x.ex))x.sets.forEach(z=>{if(z.done!==false)m+=+z.r||0})});if(m>0){cN++;cMin+=m}});
   const wi=(S.profile.bw||[]).filter(x=>x.t>=s&&x.t<e).length;
   return {days:days.length,food:tot,workouts:ws.filter(w=>w.ex.some(x=>!isCd(x.ex))).length,cMin,cN,wi,wk:String(s)}}
 function wgChecklist(g,mm){const o=nu(),mc=S.profile.nutri?macros(o):null,st=wgWeekStats(),gl=goal(),it=[];
